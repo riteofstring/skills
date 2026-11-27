@@ -1,5 +1,7 @@
 # skills
 
+![An ivory case of blue floppy disks beside “skills” in block letters, with “by rite of string” underneath.](assets/readme-banner.png)
+
 Two skills for AI agents. Each one fixes a way agents let you down. They
 work in Claude Code, Codex and any agent that reads `SKILL.md` files.
 
