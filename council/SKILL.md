@@ -259,7 +259,7 @@ Wait for their answer before starting another round.
 
 ## 6. Final report
 
-**How to word it.** Write for a busy reader who will act after one read. Use short, simple sentences and plain words. Lead with the outcome. Then list each decision the user must make: the options, and for each one what it means for them, for and against, with your recommendation. Leave out process detail unless they ask. This applies to every user update in the loop and at a pause, not
+**How to word it.** Write for a busy reader who will act after one read. Use short, simple sentences and plain words. Lead with the outcome. Then list each decision the user must make: the options, and for each one what it means for them, for and against, with your recommendation. Leave out process detail unless they ask. Give each part its own short heading so the reader can scan it, for example **Outcome**, **Decisions**, **Details**. When a picture explains it faster, such as a score trend, a status breakdown or a before-and-after, show one: use the host app's way to show a chart or image if it has one, and otherwise a small table or a plain-text bar chart. This applies to every user update in the loop and at a pause, not
 just the final report.
 
 Give the score history per seat, what changed, the decisions list, what was

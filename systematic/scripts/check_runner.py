@@ -1528,6 +1528,18 @@ def _escape_cell(text: str) -> str:
     return text.replace("\n", " ").replace("|", "\\|")
 
 
+def _status_bars(counts: dict[str, int], total: int, width: int = 30) -> list[str]:
+    """Plain-text bar chart of status counts, readable in any app."""
+    rows = []
+    for status in ("PASS", "DONE", "FIXED", "FAIL", "NEEDS_USER", "ERROR", "PENDING"):
+        n = counts.get(status, 0)
+        if not n:
+            continue
+        bar = "█" * max(1, round(width * n / total)) if total else ""
+        rows.append(f"{status:<10} {bar} {n}")
+    return rows or ["(no items)"]
+
+
 def write_report(run_dir: Path, checklist: Checklist, state: dict[str, Any]) -> Path:
     counts: dict[str, int] = {s: 0 for s in (*VALID_STATUSES, "ERROR", "PENDING")}
     results = state["results"]
@@ -1549,6 +1561,12 @@ def write_report(run_dir: Path, checklist: Checklist, state: dict[str, Any]) -> 
         f"PASS: {counts['PASS']}, DONE: {counts['DONE']}, FIXED: {counts['FIXED']}, "
         f"FAIL: {counts['FAIL']}, NEEDS_USER: {counts['NEEDS_USER']}, "
         f"ERROR: {counts['ERROR']}, PENDING: {counts['PENDING']}",
+        "",
+        "## Status",
+        "",
+        "```text",
+        *_status_bars(counts, len(checklist.items)),
+        "```",
         "",
     ]
     blocked = [it for it in checklist.items if (results.get(it.id) or {}).get("status") == "NEEDS_USER"]
