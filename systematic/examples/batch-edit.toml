@@ -1,0 +1,56 @@
+# Batch edit template — copy via:
+#   python3 ~/.agents/skills/systematic/scripts/check_runner.py init ./migrate.toml --template edit
+#
+# Before running in edit mode, start from a clean git working tree or checkpoint commit
+# so any FAIL item can be reverted cleanly (`git checkout -- <target>`).
+# In edit mode, retries default to 0 (so non-idempotent edits are never silently repeated).
+# Write idempotent instructions and add verify_cmd so check_runner.py verifies each edit itself.
+
+name = "Batch Edit / Migration"
+
+context = """
+Shared rules for every file in this batch:
+- Keep changes minimal and strictly scoped to the requested migration.
+- Write idempotent edits: if the target file is already migrated, leave it unchanged and return PASS.
+- Never modify unrelated files or lockfiles.
+"""
+
+[defaults]
+runner = "claude"
+model = ""                                      # e.g. "claude-sonnet-5-5"
+effort = "medium"
+mode = "edit"
+# Headless Claude edit mode needs explicit Bash(...) patterns for any commands the subagent runs.
+allowed_tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash(npm *)", "Bash(npx *)"]
+timeout_seconds = 240
+stop_on_fail = true                             # stop immediately on first FAIL so broken edits don't compound
+stop_on_blocked = true                          # stop if an item needs user input
+
+[[generators]]
+type = "glob"
+id_prefix = "mig"
+pattern = "src/**/*.ts"
+exclude = ["**/*.test.ts", "**/dist/**"]
+title_template = "Migrate {path}"
+check = """
+Inspect {path} for uses of deprecated v1 API calls.
+If already migrated, report PASS without editing.
+Otherwise update {path} to the v2 API and preserve behavior.
+"""
+action = "Edit {path} in place if needed, then verify it compiles cleanly. Return FIXED if edited, PASS if already clean, or NEEDS_USER if ambiguous."
+evidence_required = "List the exact symbol/line changes made in {path} (or confirm none were needed)."
+# Optional: runner-executed verification command (non-zero exit turns PASS/FIXED into FAIL).
+# verify_cmd = ["npx", "tsc", "--noEmit"]
+
+[[post_items]]
+id = "post-integration"
+title = "Final cross-file integration verification"
+mode = "read-only"
+allowed_tools = ["Read", "Grep", "Glob", "Bash(npm *)"]
+check = """
+Review the prior run report and run the full project build/test suite to confirm
+all migrated files work together with no regressions or missed references.
+"""
+action = "Run read-only verification and report any cross-file issues."
+evidence_required = "Cite the exact command outputs and any remaining references found."
+# verify_cmd = ["npm", "test"]

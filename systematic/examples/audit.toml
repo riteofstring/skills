@@ -1,0 +1,72 @@
+# General multi-item audit / verification checklist template.
+# Replace placeholder targets, checks, and allowed_tools for any project or workflow.
+name = "Systematic Audit Checklist"
+
+[defaults]
+runner = "claude"          # claude | codex | agy | shell | custom
+model = ""                 # optional; e.g. claude: claude-opus-5-5 | codex: gpt-6-astra | agy: gemini-4-neon
+effort = "high"
+mode = "read-only"
+allowed_tools = ["Read", "Grep", "Glob", "Bash(grep *)"]
+retries = 1
+timeout_seconds = 300
+stop_on_fail = false
+
+[[items]]
+id = "state-matches-plan"
+title = "Current state matches the intended plan"
+target = "path/to/current-state-or-export"   # placeholder: replace with your target file or folder
+check = """Inspect the target file or export against the stated requirements.
+Verify that:
+1. Every required item is present and in the expected state.
+2. No retired, outdated, or unexpected entries remain active.
+If the target file is missing, return status NEEDS_USER explaining what is needed."""
+action = "Report findings only. Do not modify files."
+evidence_required = "List each checked entry with its observed state and exact source location."
+
+[[items]]
+id = "links-and-references"
+title = "Links, paths, and identifiers are accurate"
+target = "path/to/config-or-manifest"        # placeholder: replace with your config or document
+check = """Verify every link, file path, or identifier in the target.
+Check that:
+1. Each reference resolves to the right destination or target.
+2. No duplicates, broken paths, or mismatched parameters exist.
+If the target file is missing, return status NEEDS_USER."""
+action = "Report any broken, mismatched, or duplicate references. Do not edit files."
+evidence_required = "Cite each checked reference and its verified destination or issue."
+
+[[items]]
+id = "numbers-reconciliation"
+title = "Summary figures reconcile with underlying records"
+target = "path/to/summary-or-report"         # placeholder: replace with your report/data file
+check = """Compare summary totals against the underlying source records.
+Verify that:
+1. Totals match with zero double-counting or silent omissions.
+2. Supporting evidence or artifacts match the expected date/version.
+If the target file is missing, return status NEEDS_USER."""
+action = "Report any discrepancies or missing supporting files. Do not edit files."
+evidence_required = "Cite exact totals from both the summary and the source records."
+
+[[items]]
+id = "sensitive-data-scan"
+title = "No secrets or private identifiers leaked"
+target = "path/to/output-directory/"         # placeholder: replace with directories to scan
+check = "Scan the target directory for accidental credentials, tokens, private account IDs, or sensitive data."
+action = "Report any matches with file path and line number (never print raw secret values)."
+evidence_required = "Exact scan command or pattern checked and match count (0 expected)."
+
+# Optional deterministic zero-LLM shell gate (uncomment and set your command):
+# [[items]]
+# id = "tests-pass"
+# title = "Automated checks pass"
+# runner = "shell"
+# verify_cmd = ["npm", "test"]
+
+# Optional closing synthesis item (runs after all [[items]] and [[generators]]):
+# [[post_items]]
+# id = "cross-item-synthesis"
+# title = "Cross-item consistency check"
+# check = "Review the prior run report.md for contradictions across items."
+# action = "Report cross-item discrepancies only."
+# evidence_required = "Cite the item IDs compared."

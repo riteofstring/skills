@@ -2,19 +2,21 @@
 
 ![An ivory case of blue floppy disks beside “skills” in block letters, with “by rite of string” underneath.](assets/readme-banner.png)
 
-Two skills for AI agents. Each one fixes a way agents let you down. They
+Skills for AI agents. Each one fixes a way agents let you down. They
 work in Claude Code, Codex and any agent that reads `SKILL.md` files.
 
 | Skill | What it does | Because agents |
 | --- | --- | --- |
 | [builder](#builder) | Debates a plan, builds it, then has another agent check it. | say "done" when it is not |
 | [council](#council) | Your agent works. A council of independent agents scores it and says what to fix. They repeat until it reaches your target score. | stop at "good enough" |
+| [systematic](#systematic-beta) *(beta)* | Runs a TOML/JSON checklist one item at a time with a Python runner, refusing to advance past errors until each item returns verified completion evidence. | skim or skip later items |
 
 Builder gets work built and correct. Council takes it from correct to
-excellent.
+excellent. Systematic keeps multi-item audits, proofreading and batch work on
+rails.
 
-Both check the work with Claude and GPT models. If your agent cannot reach
-one of those models, the skill asks you what to use instead.
+Both builder and council check the work with Claude and GPT models. If your
+agent cannot reach one of those models, the skill asks you what to use instead.
 
 ## [builder](builder/SKILL.md)
 
@@ -70,6 +72,32 @@ something new. Builder can hand its result straight to council.
 /council design and UX for the settings screens, target 9
 /council clarity of the pricing page copy
 /builder add a credentials page, then polish design to 9 with council
+```
+
+## [systematic](systematic/SKILL.md) *(beta)*
+
+**Runs a TOML/JSON checklist one item at a time with a Python runner, refusing
+to advance past errors until each item returns verified completion evidence.**
+
+**The problem:** Hand an agent a 40-page PDF or a 25-item audit in one prompt
+and it skims, batches, or silently skips items once the context fills up.
+
+**What it does:**
+
+1. **Expand.** A zero-dependency Python 3.11+ script expands explicit items,
+   grouped `[[tasks]]`, and generators (`pdf_pages`, `glob`, `lines`) up front.
+2. **Step.** Runs one item at a time — using a fresh subagent per item, a
+   shared subagent per major task (`session = "shared"`), or a deterministic
+   `shell` check — and requires a schema-validated `done: true` payload with
+   evidence (plus optional runner-executed `verify_cmd`) before triggering the
+   next item.
+3. **Resume & report.** Saves `state.json` and `report.md` (with an
+   `Actionable Findings` roll-up) after every item so interrupted runs resume
+   cleanly.
+
+```text
+/systematic proofread book.pdf page by page for typos and missing accents
+/systematic audit every metric in the dashboard against the raw CSVs
 ```
 
 ## Install

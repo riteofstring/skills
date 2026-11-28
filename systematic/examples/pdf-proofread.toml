@@ -1,0 +1,46 @@
+# Page-by-page PDF proofreading template.
+# Note: `claude` reads PDF pages natively via its Read tool. For `codex` or `agy`,
+# install `pdftotext` (poppler) or pre-extract pages to text files first (text extraction
+# covers textual proofreading only and cannot verify visual layout).
+name = "PDF Proofread — Page by Page"
+
+context = """
+House style & consistency rules for every page (customize for your book):
+- Record the heading style, bilingual formatting (e.g., Portuguese / English separator), and numbering conventions you observe on this page inside `evidence` so the closing synthesis check can detect cross-page drift.
+- Flag any unfixed typo, missing diacritic, or layout issue with status = "FAIL".
+"""
+
+[defaults]
+runner = "claude"          # claude (recommended for PDFs) | codex | agy | shell | custom
+model = ""                 # optional; e.g. claude: claude-opus-5-5 | codex: gpt-6-astra | agy: gemini-4-neon
+effort = "high"
+mode = "read-only"
+allowed_tools = ["Read", "Grep", "Glob"]
+retries = 1
+timeout_seconds = 300
+stop_on_fail = false
+
+[[generators]]
+type = "pdf_pages"
+pdf = "book.pdf"           # placeholder: replace with your PDF file path
+# page_count = 20          # optional: set explicitly if pdfinfo / mdls is unavailable
+pages_per_chunk = 1        # 1 page per fresh subagent prevents skimming
+id_prefix = "page"
+title_template = "{pdf_name} — {page_label}"
+check = """Read ONLY pages {page_start}-{page_end} of {pdf} (for Claude, pass `pages="{page_start}-{page_end}"` to the Read tool; do not attempt to read the entire PDF at once).
+Inspect {page_label} word by word for:
+1. Spelling mistakes and typos (including accents and diacritics).
+2. Awkward, unnatural, or inconsistent phrasing.
+3. Repeated words, missing punctuation, or layout/cut-off text issues.
+If your runner cannot read PDF pages directly, return status NEEDS_USER rather than guessing."""
+action = "Report every issue found with exact verbatim quotes and suggested fixes. Do not edit files."
+evidence_required = "Quote the opening and closing words of {page_label} to confirm the whole page was inspected, note observed heading/bilingual formatting conventions, and quote each finding."
+
+[[post_items]]
+id = "cross-page-consistency"
+title = "Cross-page formatting & style consistency synthesis"
+mode = "read-only"
+check = """Read the prior run report.md (listed above) across all pages and compare the observed heading styles, bilingual separators, numbering, and recurring terminology recorded in each page's evidence.
+Flag any style drift or inconsistency between earlier and later pages."""
+action = "Report cross-page inconsistencies only. Do not edit files."
+evidence_required = "Cite the specific page item IDs whose conventions disagree (or confirm all pages match)."

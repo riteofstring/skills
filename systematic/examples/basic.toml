@@ -1,0 +1,19 @@
+name = "Systematic Check"
+
+[defaults]
+runner = "claude"          # claude | codex | agy | custom
+model = ""                 # optional; e.g. claude: claude-sonnet-5-5 | codex: gpt-6-astra | agy: gemini-4-neon
+effort = "medium"
+mode = "read-only"         # read-only | edit
+allowed_tools = ["Read", "Grep", "Glob"]
+retries = 1
+timeout_seconds = 300
+stop_on_fail = false
+
+[[items]]
+id = "item-1"
+title = "First check item"
+target = "README.md"
+check = "Verify that the instructions match the current project and have no broken file paths."
+action = "Report findings only. Do not edit files."
+evidence_required = "Quote exact lines and file paths checked."
