@@ -35,7 +35,7 @@ A seat is one reviewer: one model judging from one perspective. By default
 each perspective gets three seats, one per model below. So a design-only
 council has three reviewers, and a design-and-marketing council has six.
 
-- Claude Opus 5.5
+- Gemini Neon
 - Claude Fable 5.2
 - GPT-6 Astra
 
@@ -258,6 +258,9 @@ snapshot only. Tell the user:
 Wait for their answer before starting another round.
 
 ## 6. Final report
+
+**How to word it.** Write for a busy reader who will act after one read. Use short, simple sentences and plain words. Lead with the outcome. Then list each decision the user must make: the options, and for each one what it means for them, for and against, with your recommendation. Leave out process detail unless they ask. This applies to every user update in the loop and at a pause, not
+just the final report.
 
 Give the score history per seat, what changed, the decisions list, what was
 verified and what wasn't, and where the ledger and materials are. State
