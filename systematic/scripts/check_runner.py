@@ -1041,7 +1041,7 @@ def build_item_prompt(
         f"- FAIL: one or more unfixed issues/defects were found (record each in findings).\n"
         f"- FIXED: issue(s) were found and fixed in edit mode, and no unfixed issues remain"
         f"{' (not allowed in this read-only run)' if mode == 'read-only' else ''}.\n"
-        f"- NEEDS_USER: blocked or requires a human decision before proceeding.\n\n"
+        f"- NEEDS_USER: blocked or requires a human decision before proceeding. In summary, say in plain words what the user must decide and the options.\n\n"
         f"Set done to true whenever you report a status, including NEEDS_USER.\n"
         f"When finished, output ONLY a single valid JSON object (no markdown prose before or after) matching this exact structure:\n"
         f"{{\n"
@@ -1550,6 +1550,14 @@ def write_report(run_dir: Path, checklist: Checklist, state: dict[str, Any]) -> 
         f"FAIL: {counts['FAIL']}, NEEDS_USER: {counts['NEEDS_USER']}, "
         f"ERROR: {counts['ERROR']}, PENDING: {counts['PENDING']}",
         "",
+    ]
+    blocked = [it for it in checklist.items if (results.get(it.id) or {}).get("status") == "NEEDS_USER"]
+    if blocked:
+        lines += ["## Needs your decision", ""]
+        for it in blocked:
+            lines.append(f"- `{it.id}` ({it.title}): {results[it.id].get('summary', '')}")
+        lines.append("")
+    lines += [
         "## Items",
         "",
     ]

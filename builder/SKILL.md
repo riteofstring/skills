@@ -245,3 +245,5 @@ work is verified, run the `council` skill on the result with that target, and
 report the work before council starts. Otherwise, if the finished work would
 benefit from scored polish, such as UI, design or copy, suggest council and
 wait for the user's go-ahead. If council isn't installed, say so.
+
+**How to word it.** Write for a busy reader who will act after one read. Use short, simple sentences and plain words. Lead with the outcome. Then list each decision the user must make: the options, and for each one what it means for them, for and against, with your recommendation. Leave out process detail unless they ask. This applies to every update, not just the last one.
