@@ -9,11 +9,11 @@ work in Claude Code, Codex and any agent that reads `SKILL.md` files.
 | --- | --- | --- |
 | [builder](#builder) | Debates a plan, builds it, then has another agent check it. | say "done" when it is not |
 | [council](#council) | Your agent works. A council of independent agents scores it and says what to fix. They repeat until it reaches your target score. | stop at "good enough" |
-| [systematic](#systematic-beta) *(beta)* | Runs a TOML/JSON checklist one item at a time with a Python runner, refusing to advance past errors until each item returns verified completion evidence. | skim or skip later items |
+| [systematic](#systematic-beta) *(beta)* | A script walks your checklist one item at a time, gives each item a fresh agent, and records every result. | can't show which items they actually did |
 
 Builder gets work built and correct. Council takes it from correct to
-excellent. Systematic keeps multi-item audits, proofreading and batch work on
-rails.
+excellent. Systematic handles long lists of separate items, where builder
+handles one deliverable.
 
 Both builder and council check the work with Claude and GPT models. If your
 agent cannot reach one of those models, the skill asks you what to use instead.
@@ -76,29 +76,39 @@ something new. Builder can hand its result straight to council.
 
 ## [systematic](systematic/SKILL.md) *(beta)*
 
-**Runs a TOML/JSON checklist one item at a time with a Python runner, refusing
-to advance past errors until each item returns verified completion evidence.**
+**A script walks your checklist one item at a time, gives each item a fresh
+agent, and records every result.**
 
-**The problem:** Hand an agent a 40-page PDF or a 25-item audit in one prompt
-and it skims, batches, or silently skips items once the context fills up.
+**The problem:** Give an agent a long list in one conversation (40 files, 100
+CSV rows, 60 links, a release checklist) and you can't prove which items it
+actually did, and if it stops halfway, resuming depends on working out which
+items finished.
 
 **What it does:**
 
-1. **Expand.** A zero-dependency Python 3.11+ script expands explicit items,
-   grouped `[[tasks]]`, and generators (`pdf_pages`, `glob`, `lines`) up front.
-2. **Step.** Runs one item at a time — using a fresh subagent per item, a
-   shared subagent per major task (`session = "shared"`), or a deterministic
-   `shell` check — and requires a schema-validated `done: true` payload with
-   evidence (plus optional runner-executed `verify_cmd`) before triggering the
-   next item.
-3. **Resume & report.** Saves `state.json` and `report.md` (with an
-   `Actionable Findings` roll-up) after every item so interrupted runs resume
-   cleanly.
+1. **List.** A zero-dependency Python script expands your checklist up front:
+   explicit items, or one item per file, line, CSV/JSONL record or PDF page.
+2. **Step.** By default it gives each item to a fresh agent (Claude, Codex, Antigravity
+   or any CLI), or runs a shell command for checks a command can decide. It
+   won't move on until the item returns a well-formed result. Commands you
+   attach (`verify_cmd`) are run by the script itself, so those results are
+   verified. Agent answers are checked for shape, not truth.
+3. **Record.** It saves state and a report after every item, so an
+   interrupted run resumes where it stopped, and the exit code says whether
+   anything failed or is still pending.
+
+Use it for roughly eight or more separate items that each need the same
+treatment, or for any list where you need a resumable run and a record of every
+result. For a few quick items, just ask your agent.
 
 ```text
-/systematic proofread book.pdf page by page for typos and missing accents
-/systematic audit every metric in the dashboard against the raw CSVs
+/systematic check each row of products.csv against the live product page
+/systematic draft a one-page brief for each company in leads.csv
+/systematic proofread report.pdf page by page for typos and broken formatting
 ```
+
+Items run one after another, so a long list takes time: `list` prints a rough
+estimate before anything runs.
 
 ## Install
 

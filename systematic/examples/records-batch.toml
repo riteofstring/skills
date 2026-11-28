@@ -1,0 +1,36 @@
+# Work batch: one item per record in a CSV / JSONL / JSON file.
+# Use for anything that is a list of separate jobs rather than a list of checks:
+# research questions, content drafts, data clean-up per row, ticket triage, translations.
+#   python3 <skill folder>/scripts/check_runner.py init ./batch.toml --template records --runner codex
+#
+# Each record gets a fresh subagent that writes its own output file, returns DONE,
+# and the runner itself confirms the file exists and is non-empty (verify_cmd).
+# Outputs go inside this run's folder ({run_dir}), so files from an earlier run can never satisfy the check.
+name = "Record Batch"
+
+context = """
+Shared rules for every record (customize):
+- Work only on the record given to you. Do not read or change other records' outputs.
+- Write your full result to the output file named in the instructions; keep `summary` short.
+"""
+
+[defaults]
+runner = "claude"          # claude | codex | agy | custom
+model = ""                 # optional; empty uses the CLI's default model
+effort = "medium"
+mode = "edit"              # edit: each item writes its own output file
+allowed_tools = ["Read", "Grep", "Glob", "Write"]  # used only by runner = "claude"
+timeout_seconds = 600
+stop_on_fail = false
+
+[[generators]]
+type = "records"
+file = "questions.csv"     # placeholder: columns id, question (any CSV/JSONL/JSON array works)
+id_field = "id"            # optional: a unique column; omit to derive IDs from each record's content
+id_prefix = "q"
+title_template = "{record[question]}"
+instructions = """Answer this question: {record[question]}
+Write the answer, with your sources, to {run_dir}/outputs/{item_id}.md (create the folder if needed).
+Return status DONE when the file is written, or NEEDS_USER if the question cannot be answered from the available material."""
+evidence_required = "Name the output file you wrote and list the sources you used."
+verify_cmd = ["test", "-s", "{run_dir}/outputs/{item_id}.md"]

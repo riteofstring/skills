@@ -1,6 +1,6 @@
 ---
 name: builder
-description: Get systematic work (code, documents, research, data, content batches, migrations and similar) built and verified, in one of two modes. Heavy (default) has independent reviewers agree on the plan before any work, then a delegated worker, tests, a read-only audit, and scope and direction checks. Fast builds first, then has the reviewers go over what was built before the same tests, audit and checks. Use when the user invokes builder (formerly named overseer), asks for a supervised build, or asks to build fast first and tighten later.
+description: Get systematic work (code, documents, research, data, content batches, migrations and similar) built and verified, in one of two modes. Heavy (default) has independent reviewers agree on the plan before any work, then a delegated worker, tests, a read-only audit, and scope and direction checks. Fast builds first, then has the reviewers go over what was built before the same tests, audit and checks. Use when the user invokes builder (formerly named overseer), asks for a supervised build, or asks to build fast first and tighten later. For a long list of separate items that each need the same treatment (every file, row or page), use systematic instead.
 ---
 
 # Builder

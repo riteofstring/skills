@@ -243,7 +243,7 @@ check = "Proofread {page_label} of {pdf}"
             self.assertIn("workspace-write", cmd_codex)
             self.assertIn("--output-schema", cmd_codex)
 
-            # Agy separates positional prompt with "--".
+            # Agy takes the prompt as the value of --print, last.
             cmd_agy, stdin_agy = cr.build_runner_command(
                 "agy",
                 prompt="hello",
@@ -259,7 +259,8 @@ check = "Proofread {page_label} of {pdf}"
                 custom_cmd=[],
             )
             self.assertIsNone(stdin_agy)
-            self.assertEqual(cmd_agy[-2:], ["--", "hello"])
+            self.assertEqual(cmd_agy[-1], "--print=hello")
+            self.assertNotIn("-p", cmd_agy)
 
     def test_end_to_end_resume_stale_only_custom_cmd_and_run_dir_guard(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -872,6 +873,234 @@ check = "Check B1"
             self.assertEqual(lines[0][1], lines[1][1])  # Task A shares one session
             self.assertEqual((lines[2][0], lines[2][2]), ("b-1", "false"))
             self.assertNotEqual(lines[0][1], lines[2][1])  # Task B gets a fresh session
+
+            # Editing one item of a shared task reruns the whole task in a new session on --resume.
+            cfg.write_text(cfg.read_text().replace('check = "Check A2"', 'check = "Check A2 edited"'), encoding="utf-8")
+            trace_file.unlink()
+            self.assertEqual(cr.main(["run", str(cfg), "--resume", str(run_dir)]), 0)
+            rerun = [ln.split("|") for ln in trace_file.read_text().splitlines()]
+            self.assertEqual([(r[0], r[2]) for r in rerun], [("a-1", "false"), ("a-2", "true")])
+            self.assertNotEqual(rerun[0][1], lines[0][1])
+
+    def test_generality_sessions_records_and_status_contract(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            # DONE is a success status; FIXED is rejected in read-only mode.
+            base = {"item_id": "x", "done": True, "status": "DONE", "summary": "s", "evidence": "e",
+                    "findings": [], "actions_taken": []}
+            self.assertEqual(cr.validate_result(base, "x", "read-only")["status"], "DONE")
+            with self.assertRaises(ValueError):
+                cr.validate_result({**base, "status": "FIXED"}, "x", "read-only")
+            self.assertEqual(cr.validate_result({**base, "status": "FIXED"}, "x", "edit")["status"], "FIXED")
+
+            # Tasks default to fresh sessions.
+            cfg = root / "fresh.toml"
+            cfg.write_text('[defaults]\nrunner = "codex"\n[[tasks]]\nid = "t"\n[[tasks.items]]\nid = "a"\ntitle = "A"\ncheck = "c"\n', encoding="utf-8")
+            cl = cr.load_checklist(cfg)
+            self.assertEqual(cl.items[0].session_mode, "fresh")
+
+            # Shared sessions on a runner that cannot resume fail at load time (list), not mid-run.
+            bad = root / "shared_codex.toml"
+            bad.write_text('[defaults]\nrunner = "codex"\n[[tasks]]\nid = "t"\nsession = "shared"\n[[tasks.items]]\nid = "a"\ntitle = "A"\ncheck = "c"\n', encoding="utf-8")
+            with self.assertRaises(cr.ChecklistError):
+                cr.load_checklist(bad)
+            # ...and a CLI --runner override is caught by --dry-run too.
+            ok = root / "shared_claude.toml"
+            ok.write_text('[defaults]\nrunner = "claude"\n[[tasks]]\nid = "t"\nsession = "shared"\n[[tasks.items]]\nid = "a"\ntitle = "A"\ncheck = "c"\n', encoding="utf-8")
+            self.assertEqual(cr.main(["run", str(ok), "--dry-run"]), 0)
+            self.assertEqual(cr.main(["run", str(ok), "--dry-run", "--runner", "agy"]), 1)
+
+            # Shell tasks and shell generators do not need a 'check' instruction.
+            (root / "a.txt").write_text("x", encoding="utf-8")
+            sh = root / "shell_task.toml"
+            sh.write_text(
+                '[[tasks]]\nid = "t"\nrunner = "shell"\n[[tasks.items]]\nid = "s1"\ntitle = "S1"\nverify_cmd = ["true"]\n'
+                '[[generators]]\ntype = "glob"\npattern = "*.txt"\nrunner = "shell"\nverify_cmd = ["test", "-f", "{abs_path}"]\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(len(cr.load_checklist(sh).items), 2)
+
+            # records generator: CSV with id_field, JSONL with content-derived IDs and {record[...]} placeholders.
+            (root / "rows.csv").write_text("sku,price\nA-1,10\nB 2,20\n", encoding="utf-8")
+            (root / "rows.jsonl").write_text('{"name": "alpha", "n": 1}\n\n{"name": "beta", "n": 2}\n', encoding="utf-8")
+            rec = root / "records.toml"
+            rec.write_text(
+                '[[generators]]\ntype = "records"\nfile = "rows.csv"\nid_field = "sku"\nid_prefix = "sku"\n'
+                'title_template = "Price {record[sku]}"\ncheck = "Confirm {record[sku]} costs {record[price]}."\n'
+                '[[generators]]\ntype = "records"\nfile = "rows.jsonl"\nid_prefix = "r"\ncheck = "Process {record_json}"\n',
+                encoding="utf-8",
+            )
+            items = cr.load_checklist(rec).items
+            self.assertEqual([i.id for i in items[:2]], ["sku-A-1", "sku-B-2"])
+            self.assertEqual(items[0].check, "Confirm A-1 costs 10.")
+            self.assertEqual(len(items), 4)
+            self.assertTrue(items[2].id.startswith("r-alpha-"))
+            self.assertIn('"name": "alpha"', items[2].check)
+
+            # lines generator keeps '#' lines when ignore_comments = false.
+            (root / "issues.txt").write_text("#123\nplain\n", encoding="utf-8")
+            ln = root / "lines.toml"
+            ln.write_text('[[generators]]\ntype = "lines"\nfile = "issues.txt"\nignore_comments = false\ncheck = "Look at {line}"\n', encoding="utf-8")
+            self.assertEqual(len(cr.load_checklist(ln).items), 2)
+            ln.write_text('[[generators]]\ntype = "lines"\nfile = "issues.txt"\ncheck = "Look at {line}"\n', encoding="utf-8")
+            self.assertEqual(len(cr.load_checklist(ln).items), 1)
+
+    def test_work_items_defaults_records_edge_cases_and_init_runner(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            # 'instructions' is an alias for 'check'; default action follows the mode.
+            cfg = root / "work.toml"
+            cfg.write_text('[defaults]\nmode = "edit"\n[[items]]\nid = "w"\ntitle = "W"\ninstructions = "Write x."\n', encoding="utf-8")
+            cl = cr.load_checklist(cfg)
+            prompt = cr.build_item_prompt(cl, cl.items[0], 1, 1, "edit")
+            self.assertIn("Write x.", prompt)
+            self.assertNotIn("Do not modify files", prompt)
+            self.assertIn("Do not modify files", cr.build_item_prompt(cl, cl.items[0], 1, 1, "read-only"))
+            cfg.write_text('[[items]]\nid = "w"\ntitle = "W"\ncheck = "a"\ninstructions = "b"\n', encoding="utf-8")
+            with self.assertRaises(cr.ChecklistError):
+                cr.load_checklist(cfg)
+
+            # records: BOM CSV, ragged rows and duplicate id_field values.
+            gen = '[[generators]]\ntype = "records"\nfile = "r.csv"\nid_field = "sku"\ncheck = "{record[sku]}"\n'
+            rec = root / "rec.toml"
+            rec.write_text(gen, encoding="utf-8")
+            (root / "r.csv").write_text("\ufeffsku,price\nA,1\n", encoding="utf-8")
+            self.assertEqual(cr.load_checklist(rec).items[0].check, "A")
+            (root / "r.csv").write_text("sku,price\nA,1,extra\n", encoding="utf-8")
+            with self.assertRaises(cr.ChecklistError):
+                cr.load_checklist(rec)
+            (root / "r.csv").write_text("sku,price\nA,1\nA,2\n", encoding="utf-8")
+            with self.assertRaises(cr.ChecklistError):
+                cr.load_checklist(rec)
+
+            # Distinct id_field values that slug alike stay distinct; '.' is kept.
+            (root / "r.csv").write_text("sku,price\n1.1,1\n1 1,2\n" + "u" * 50 + "a,3\n" + "u" * 50 + "b,4\n", encoding="utf-8")
+            ids = [i.id for i in cr.load_checklist(rec).items]
+            self.assertEqual(len(set(ids)), 4)
+            self.assertEqual(ids[0], "gen1-1.1")
+
+            # init --runner custom yields a loadable checklist with a custom_cmd stub.
+            cust = root / "cust.toml"
+            self.assertEqual(cr.main(["init", str(cust), "--template", "basic", "--runner", "custom"]), 0)
+            self.assertEqual(cr.load_checklist(cust).defaults.runner, "custom")
+
+            # --dry-run --runner shell catches items without verify_cmd.
+            plain = root / "plain.toml"
+            plain.write_text('[[items]]\nid = "a"\ntitle = "A"\ncheck = "c"\n', encoding="utf-8")
+            self.assertEqual(cr.main(["run", str(plain), "--dry-run", "--runner", "shell"]), 1)
+
+            # A verify_cmd that cannot launch is an ERROR that halts the run, not a FAIL.
+            agent = root / "agent.py"
+            agent.write_text(
+                "import json, sys\nprint(json.dumps({'item_id': sys.argv[1], 'done': True, 'status': 'PASS', "
+                "'summary': 's', 'evidence': 'e', 'findings': [], 'actions_taken': []}))\n",
+                encoding="utf-8",
+            )
+            vc = root / "vc.toml"
+            vc.write_text(
+                f'[defaults]\nrunner = "custom"\ncustom_cmd = [{json.dumps(sys.executable)}, {json.dumps(str(agent))}, "{{item_id}}"]\n'
+                '[[items]]\nid = "a"\ntitle = "A"\ncheck = "c"\nverify_cmd = ["definitely-not-a-real-command-xyz"]\n'
+                '[[items]]\nid = "b"\ntitle = "B"\ncheck = "c"\n',
+                encoding="utf-8",
+            )
+            run_dir = root / "run_vc"
+            self.assertEqual(cr.main(["run", str(vc), "--run-dir", str(run_dir)]), 1)
+            state = json.loads((run_dir / "state.json").read_text())
+            self.assertEqual(state["results"]["a"]["status"], "ERROR")
+            self.assertNotIn("b", state["results"])
+
+            # init --runner retargets every template and keeps it loadable as TOML.
+            import tomllib
+            for tpl in cr.TEMPLATE_FILES:
+                out = root / f"init-{tpl}.toml"
+                self.assertEqual(cr.main(["init", str(out), "--template", tpl, "--runner", "codex"]), 0)
+                data = tomllib.loads(out.read_text(encoding="utf-8"))
+                self.assertEqual(data["defaults"]["runner"], "codex")
+                self.assertNotIn("allowed_tools", data["defaults"])
+
+    def test_sigterm_run_dir_placeholder_runner_args_and_shared_rerun(self) -> None:
+        import signal as _signal
+        import subprocess as _sp
+        import time as _time
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            # runner_args are appended to codex/agy/claude argv and change the item hash.
+            common = dict(prompt="p", prompt_file=root / "items" / "p.txt", schema_file=root / "s.json",
+                          output_file=root / "o.json", working_dir=root, model="", effort="", mode="read-only",
+                          allowed_tools=[], item_id="a", custom_cmd=[])
+            codex_cmd, _ = cr.build_runner_command("codex", runner_args=["-c", "sandbox_workspace_write.network_access=true"], **common)
+            self.assertEqual(codex_cmd[-1], "-")
+            self.assertIn("sandbox_workspace_write.network_access=true", codex_cmd)
+            agy_cmd, _ = cr.build_runner_command("agy", runner_args=["--x"], **common)
+            self.assertLess(agy_cmd.index("--x"), agy_cmd.index("--print=p"))
+
+            # {run_dir} binds at run time: a stale file outside this run cannot satisfy verify_cmd.
+            lazy = root / "lazy.py"
+            lazy.write_text(
+                "import json, sys\nprint(json.dumps({'item_id': sys.argv[1], 'done': True, 'status': 'DONE', "
+                "'summary': 's', 'evidence': 'e', 'findings': [], 'actions_taken': []}))\n",
+                encoding="utf-8",
+            )
+            (root / "outputs").mkdir()
+            (root / "outputs" / "a.md").write_text("old", encoding="utf-8")
+            cfg = root / "rd.toml"
+            cfg.write_text(
+                f'[defaults]\nrunner = "custom"\ncustom_cmd = [{json.dumps(sys.executable)}, {json.dumps(str(lazy))}, "{{item_id}}"]\n'
+                '[[items]]\nid = "a"\ntitle = "A"\ninstructions = "Write {run_dir}/outputs/a.md"\n'
+                'verify_cmd = ["test", "-s", "{run_dir}/outputs/{item_id}.md"]\n',
+                encoding="utf-8",
+            )
+            run_dir = root / "run_rd"
+            self.assertEqual(cr.main(["run", str(cfg), "--run-dir", str(run_dir)]), 2)
+            self.assertIn(str(run_dir), (run_dir / "items" / "a.prompt.txt").read_text())
+
+            # Explicit items bind {item_id} in their text like verify_cmd does.
+            prompt_text = (run_dir / "items" / "a.prompt.txt").read_text()
+            self.assertIn(f"{run_dir}/outputs/a.md", prompt_text)
+            self.assertNotIn("{item_id}", prompt_text)
+
+            # Default run folder lives under the working directory, not the caller's cwd.
+            sub = root / "sub"
+            sub.mkdir()
+            (sub / "c.toml").write_text(cfg.read_text(), encoding="utf-8")
+            old_cwd = os.getcwd()
+            try:
+                os.chdir(root)
+                cr.main(["run", str(sub / "c.toml")])
+            finally:
+                os.chdir(old_cwd)
+            self.assertTrue((sub / ".systematic-runs").is_dir())
+            self.assertFalse((root / ".systematic-runs").exists())
+
+            # Shell-default items overridden to an LLM runner are rejected (they have no instructions).
+            shd = root / "shd.toml"
+            shd.write_text('[defaults]\nrunner = "shell"\n[[items]]\nid = "s1"\ntitle = "S"\nverify_cmd = ["true"]\n', encoding="utf-8")
+            self.assertEqual(cr.main(["run", str(shd), "--dry-run"]), 0)
+            self.assertEqual(cr.main(["run", str(shd), "--dry-run", "--runner", "codex"]), 1)
+
+            # SIGTERM to a running runner kills the subagent and leaves a resumable state.
+            marker = root / "late.txt"
+            slow = root / "slow.py"
+            slow.write_text(f"import time\ntime.sleep(3)\nopen({str(marker)!r}, 'w').write('x')\n", encoding="utf-8")
+            scfg = root / "slow.toml"
+            scfg.write_text(
+                f'[defaults]\nrunner = "custom"\ntimeout_seconds = 30\ncustom_cmd = [{json.dumps(sys.executable)}, {json.dumps(str(slow))}]\n'
+                '[[items]]\nid = "s"\ntitle = "S"\ncheck = "c"\n',
+                encoding="utf-8",
+            )
+            srun = root / "run_sig"
+            proc = _sp.Popen([sys.executable, str(SCRIPT_DIR / "check_runner.py"), "run", str(scfg), "--run-dir", str(srun)],
+                             stdout=_sp.DEVNULL, stderr=_sp.DEVNULL)
+            deadline = _time.monotonic() + 10
+            while not (srun / "items" / "s.prompt.txt").exists() and _time.monotonic() < deadline:
+                _time.sleep(0.05)
+            _time.sleep(0.3)
+            proc.send_signal(_signal.SIGTERM)
+            self.assertEqual(proc.wait(timeout=10), 130)
+            _time.sleep(3.5)
+            self.assertFalse(marker.exists())  # the subagent was killed, not orphaned
+            self.assertFalse((srun / ".lock").exists())
+            self.assertIn("results", json.loads((srun / "state.json").read_text()))
 
 
 if __name__ == "__main__":

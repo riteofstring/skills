@@ -1,8 +1,26 @@
 # systematic *(beta)*
 
-A reusable agent skill and zero-dependency **Python 3.11+** runner that executes user-editable TOML/JSON checklists **one item at a time**, launching a **fresh subagent CLI** (`claude`, `codex`, `agy`, `custom`), a **shared per-task subagent** (`[[tasks]]` with `session = "shared"`), or a direct `shell` check per item and refusing to advance past unresolved runner/schema errors until each item emits a verified `done: true` completion payload. (Failed `verify_cmd` checks record `FAIL`; enable `stop_on_fail = true` and `stop_on_blocked = true` for prerequisite-dependent workflows.)
+An agent skill whose Python runner, not the agent, walks a checklist one item
+at a time. By default every item gets its own fresh subagent (`claude`, `codex`, `agy` or
+any CLI via `custom`) or a deterministic `shell` command, and must return a
+schema-checked result before the next item starts. Nothing is skipped or
+merged, interrupted runs resume, and `report.md` plus the exit code give exact
+counts.
 
-Built for **large or repeatable multi-item tasks** where you want strict item-by-item tracking, resumability, per-item logs, and deterministic exit codes — multi-page PDF proofreading, codebase/doc audits, batch migrations, or release checklists. (For small ad-hoc checks of fewer than ~8 short items, prompting an agent directly is usually faster.)
+Use it for any list of separate items that need the same treatment: auditing
+files or docs, checking CSV/JSONL records, link checks, batch edits and
+migrations, proofreading pages, release checklists, research questions. For
+small ad-hoc checks (fewer than ~8 short items), prompting an agent directly is
+usually faster, unless you need a resumable run or an audit record. For one deliverable that needs a plan and review, use
+[builder](../builder/SKILL.md).
+
+Results are checked for shape, not truth. Only `verify_cmd` and `shell` items
+are verified by the runner itself; see [SKILL.md](./SKILL.md) for the full
+guarantees.
+
+Live-tested with Claude Code 2.1.331, Codex CLI 0.171.0 and Antigravity CLI
+1.5.14 (`doctor --smoke`). Re-run `doctor --smoke --runner <cli>` after
+upgrading a CLI.
 
 ## Quick start
 
@@ -11,14 +29,14 @@ Built for **large or repeatable multi-item tasks** where you want strict item-by
 python3 scripts/check_runner.py doctor
 python3 scripts/check_runner.py doctor --smoke --runner claude
 
-# 2. Scaffold a starter checklist (basic | audit | pdf | edit)
-python3 scripts/check_runner.py init ./my-checks.toml --template basic
+# 2. Scaffold a starter checklist (basic | audit | records | edit | pdf) for your agent's CLI
+python3 scripts/check_runner.py init ./my-checks.toml --template records --runner codex
 
-# 3. Preview all expanded items (items -> generators -> post_items)
+# 3. Preview all expanded items, with a rough time estimate
 python3 scripts/check_runner.py list ./my-checks.toml
 
-# 4. Run step by step
-python3 scripts/check_runner.py run ./my-checks.toml --runner claude
+# 4. Run step by step (uses the runner in the checklist; --runner overrides it)
+python3 scripts/check_runner.py run ./my-checks.toml
 
 # 5. Resume an interrupted run
 python3 scripts/check_runner.py run ./my-checks.toml --resume ./.systematic-runs/<run-id>
@@ -38,4 +56,6 @@ Or symlink `systematic/` into `~/.agents/skills/systematic` and `~/.claude/skill
 python3 scripts/test_check_runner.py -v
 ```
 
-See [SKILL.md](./SKILL.md) for when to use vs. prompt directly, the full schema (`context`, `[[generators]]`, `[[post_items]]`, `verify_cmd`), runner table, and exit codes.
+See [SKILL.md](./SKILL.md) for when to use it, the full checklist format
+(`context`, `[[tasks]]`, generators, `[[post_items]]`, `verify_cmd`), the runner
+table and exit codes.

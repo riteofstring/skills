@@ -1,5 +1,5 @@
 # Batch edit template — copy via:
-#   python3 ~/.agents/skills/systematic/scripts/check_runner.py init ./migrate.toml --template edit
+#   python3 <skill folder>/scripts/check_runner.py init ./migrate.toml --template edit
 #
 # Before running in edit mode, start from a clean git working tree or checkpoint commit
 # so any FAIL item can be reverted cleanly (`git checkout -- <target>`).
@@ -17,7 +17,7 @@ Shared rules for every file in this batch:
 
 [defaults]
 runner = "claude"
-model = ""                                      # e.g. "claude-sonnet-5-5"
+model = ""                                      # e.g. claude-sonnet-5-5 | gpt-6-astra | gemini-4-neon
 effort = "medium"
 mode = "edit"
 # Headless Claude edit mode needs explicit Bash(...) patterns for any commands the subagent runs.

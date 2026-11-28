@@ -7,7 +7,7 @@ runner = "claude"          # claude | codex | agy | shell | custom
 model = ""                 # optional; e.g. claude: claude-opus-5-5 | codex: gpt-6-astra | agy: gemini-4-neon
 effort = "high"
 mode = "read-only"
-allowed_tools = ["Read", "Grep", "Glob", "Bash(grep *)"]
+allowed_tools = ["Read", "Grep", "Glob", "Bash(grep *)"]  # used only by runner = "claude"
 retries = 1
 timeout_seconds = 300
 stop_on_fail = false
