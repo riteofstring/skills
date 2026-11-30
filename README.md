@@ -9,7 +9,7 @@ work in Claude Code, Codex and any agent that reads `SKILL.md` files.
 | --- | --- | --- |
 | [builder](#builder) | Debates a plan, builds it, then has another agent check it. | say "done" when it is not |
 | [council](#council) | Your agent works. A council of independent agents scores it and says what to fix. They repeat until it reaches your target score. | stop at "good enough" |
-| [ambition](#ambition-new-untested) *(new, untested)* | Rewrites your task to aim higher before doing it: at the outcome behind it, with a professional's raw material and methods, across more fields. Then holds the work to a hard target that something else checks. | do the small task you asked for, the easy way |
+| [ambition](#ambition-beta) *(beta)* | Rewrites your task to aim higher before doing it: at the outcome behind it, with a professional's raw material and methods, across more fields. Then holds the work to a hard target that something else checks. | do the small task you asked for, the easy way |
 | [systematic](#systematic-beta) *(beta)* | A script walks your checklist one item at a time, gives each item a fresh agent, and records every result. | can't show which items they actually did |
 
 Builder gets work built and correct. Council takes it from correct to
@@ -76,7 +76,7 @@ something new. Builder can hand its result straight to council.
 /builder add a credentials page, then polish design to 9 with council
 ```
 
-## [ambition](ambition/SKILL.md) *(new, untested)*
+## [ambition](ambition/SKILL.md) *(beta)*
 
 **Rewrites your task to aim higher before doing it, then holds the work to
 the higher version.**
