@@ -20,7 +20,7 @@ class FinishGateTest(unittest.TestCase):
         self.args = SimpleNamespace(check=[sys.executable, "-c",
             "import pathlib, sys; sys.exit(pathlib.Path(sys.argv[1]).read_text() != 'ready')",
             str(self.target)], timeout=10, check_timeout=None, capture_bytes=32768, protect=[], artifact=[], verify_only=False, light=False, no_skills=False,
-            review_runner=None, review_model=None, review_effort=None, effort="")
+            review_runner=None, review_model=None, review_effort=None, skip_review_runner=[], effort="")
         self.target.write_text("ready")
 
     def run_gate(self, agent):
@@ -156,6 +156,30 @@ class FinishGateTest(unittest.TestCase):
             ("codex", "gpt-6.2-astra", "low"), ("claude", "claude-opus-5-5", "low"),
             ("agy", "gemini-4-neon-low", "low")])
         self.assertEqual(json.loads((self.root / "review.json").read_text())["status"], "FAIL")
+
+    def test_quota_skips_apply_to_one_gate_invocation(self):
+        argv = ["gate", "--light", "--verify-only", "--task", "Verify the result",
+                "--artifact", str(self.target)]
+        skipped = ["--skip-review-runner", "codex", "--skip-review-runner", "claude"]
+        verdict = {"status": "PASS", "evidence": "read the result", "findings": []}
+        for flags, expected, rc in [(skipped, ["agy"], 0),
+                                    (skipped + ["--skip-review-runner", "agy"], [], 1),
+                                    ([], ["codex"], 0)]:
+            with self.subTest(flags=flags), tempfile.TemporaryDirectory() as log_dir, \
+                 patch.object(gate.tempfile, "mkdtemp", return_value=log_dir), \
+                 patch.object(sys, "argv", argv + flags + ["--", *self.args.check]), \
+                 patch.object(gate, "run_agent", return_value=verdict) as run:
+                self.assertEqual(gate.main(), rc)
+                self.assertEqual([call.args[-1][0] for call in run.call_args_list], expected)
+
+    def test_quota_skip_cannot_override_a_user_pin(self):
+        for flag, value in [("--review-runner", "codex"), ("--review-model", "gpt-6.2-astra")]:
+            argv = ["gate", "--light", "--verify-only", "--task", "Verify", flag, value,
+                    "--skip-review-runner", "codex", "--", "true"]
+            with self.subTest(flag=flag), patch.object(sys, "argv", argv), \
+                 contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                gate.main()
+            self.assertEqual(error.exception.code, 2)
 
     def test_explicit_checker_and_worker_do_not_fail_over(self):
         self.args.light = True

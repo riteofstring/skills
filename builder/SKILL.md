@@ -126,6 +126,10 @@ worker’s `--runner` and `--model`. Light reviews use Codex with
 `gpt-6.2-astra` at low effort for the stopping check. If unavailable, the gate tries Opus 5.5 via Claude,
 then Neon via Antigravity. Use `--review-runner`,
 `--review-model` and `--review-effort` for explicit checker overrides.
+On a `--light --verify-only` recheck, pass `--skip-review-runner` once for
+each automatic choice still under a quota or rate limit from this conversation.
+Omit it for that runner when the limit resets, or after one skipped round
+if the reset time is unknown.
 Light passes `--auto-skills` to the gate only in auto mode. Pass
 `--no-skills` for an explicit opt-out. Include any named
 exclusions in the task brief. The gate imports shared Python helpers from

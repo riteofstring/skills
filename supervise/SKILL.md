@@ -45,15 +45,21 @@ say what you observed and what remains an assumption.
 1. Carry out the work steps selected at intake. Try the result the way the user would.
    Give the checker the original request, the actual result, and access to the
    original sources behind its claims. Identify worker notes as such. For a
-   chat answer, include the draft answer and its source material.
+   research or chat answer, give the checker the original question, the draft,
+   exact primary-source URLs or repository paths, and any open assumption
+   that could change the answer. Use the host checker for prose-only work.
 2. When you are ready to finish **or about to give up**, ask one fresh
    read-only checker: “Is there a concrete, feasible next step within this
    request that the worker stopped short of taking?” Default to **GPT-6.2
    Astra at low reasoning effort**. If that checker is unavailable, try
    **Claude Opus 5.5**, then **Gemini Neon**, in that order at low effort.
    Honor a requested effort throughout. An explicit checker model or runner
-   pins that choice. Keep the worker on its own model. Report which checker
-   ran. If all choices are unavailable, report the check as unverified.
+   pins that choice. If a provider reports a quota or rate limit, skip the
+   affected checker in this conversation until its stated reset. If it gives
+   no reset time, skip it for the next review round, then make it eligible again.
+   Keep the worker on its own model. Report which checker ran. If it shares
+   the worker’s model family, say so even when the reasoning efforts differ.
+   If all eligible choices are unavailable, report the check as unverified.
    A finding, blocked task, denied tool or invalid verdict ends that
    check according to its result. Those outcomes never trigger a model swap.
 3. Give it the request, deliverable paths, checks, attempts and blocker
@@ -65,7 +71,11 @@ say what you observed and what remains an assumption.
      For each claim that changes the answer or justifies stopping, inspect the
      original source yourself or reproduce the observation. A worker’s summary
      alone cannot verify it. Identify the source and the part that supports the
-     claim. For code, trace a relevant input through the real entry point. For
+     claim. Pick the claim whose failure would most change the answer or the
+     decision to stop. Try to disprove it. Describe the case you checked and
+     what it establishes. Include a short source quote, a file and line at the
+     inspected revision, or an observed result.
+     For code, trace a relevant input through the real entry point. For
      a dashboard, read the field label and time window. For a causal claim,
      check what connects the observation to the proposed cause. If the source
      is unavailable, name the unverified claim and narrow the answer to what
@@ -86,6 +96,10 @@ acceptance command applies, use the installed
 [Builder finish gate](../builder/SKILL.md#executable-finish-gate) with
 `--light --verify-only`. Pass relevant local source files with
 `--review-input PATH` so the checker can inspect them alongside the draft.
+If the gate reports a checker unavailable, inspect its cited log for the
+reason and any reset time. While a quota or rate limit applies, pass each affected
+runner with `--skip-review-runner` for automatic fallback. For a user-pinned
+checker, report it unavailable while its limit applies.
 The gate returns evidence and any next action.
 The current worker makes the fix and reruns the check within the two-round
 budget. Use an edit-capable repair CLI only when delegated repairs were

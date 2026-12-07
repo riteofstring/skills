@@ -195,6 +195,9 @@ def agent(role, instructions, args, folder):
             choices.append(("agy", f"gemini-4-neon-{effort}", effort))
         else:
             print(f"Neon has no configured model for effort {effort}.", file=sys.stderr)
+        choices = [settings for settings in choices if settings[0] not in args.skip_review_runner]
+        if not choices:
+            raise ValueError("All eligible checkers were skipped for this review.")
     failures = []
     for index, settings in enumerate(choices):
         attempt = folder if index == 0 else folder / f"fallback-{index}"
@@ -237,7 +240,11 @@ def run_agent(role, instructions, args, folder, settings):
             prompt += (
                 "\nFor each claim that changes the answer or justifies stopping, inspect the "
                 "original source yourself or reproduce the observation. Identify the source and "
-                "the specific evidence it provides. A worker's account, even with a precise quote "
+                "the specific evidence it provides. Pick the claim whose failure would most change "
+                "the answer or the decision to stop. Try to disprove it. In the evidence field, "
+                "describe the case you checked and what the evidence establishes. Include a short "
+                "source quote, a file and line at the inspected revision, or an observed result. "
+                "A worker's account, even with a precise quote "
                 "or timestamp, is insufficient on its own. Check the meaning of labels and time "
                 "windows. For a causal claim, check what connects the observation to the cause. "
                 "If the source is unavailable, identify exactly which claim remains unverified."
@@ -419,6 +426,8 @@ def main():
     parser.add_argument("--review-runner", choices=["agy", "codex", "claude"], help="Override the reviewer CLI.")
     parser.add_argument("--review-model", help="Override the reviewer model.")
     parser.add_argument("--review-effort", help="Override the reviewer reasoning effort.")
+    parser.add_argument("--skip-review-runner", choices=["agy", "codex", "claude"], action="append", default=[],
+                        help="Skip a rate-limited runner in this automatic light review. Repeatable.")
     parser.add_argument("--task", required=True, help="Original request, constraints and deliverable location.")
     parser.add_argument("--artifact", action="append", default=[], metavar="PATH",
                         help="Deliverable file or directory to hold fixed during review. Repeatable.")
@@ -430,6 +439,8 @@ def main():
     parser.add_argument("--timeout", type=int, default=300, help="Seconds per check or agent call.")
     parser.add_argument("check", nargs=argparse.REMAINDER, help="Acceptance command after --")
     args = parser.parse_args()
+    if args.skip_review_runner and (not args.light or not args.verify_only or args.review_runner or args.review_model):
+        parser.error("--skip-review-runner requires --light --verify-only with automatic checker selection.")
     args.no_skills = args.no_skills or (args.light and not args.auto_skills)
     if not args.runner and not (args.verify_only and (args.light or args.review_runner)):
         parser.error("Specify --runner for repairs, or use --verify-only with --light or --review-runner.")
