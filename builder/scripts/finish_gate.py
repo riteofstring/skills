@@ -226,6 +226,22 @@ def run_agent(role, instructions, args, folder, settings):
         f"Return the supplied schema with item_id '{role}', done true, a summary, "
         "specific evidence, findings and actions_taken arrays. Use NEEDS_USER if blocked."
     )
+    if args.light:
+        prompt += (
+            "\nVerify claims and challenge your assumptions before stating or relying on them. "
+            "For each factual claim, including supporting details and claims about completed or "
+            "blocked work, identify what supports it. Check what could show the inference is wrong. "
+            "Reuse evidence while it applies. Qualify anything the available evidence cannot establish."
+        )
+        if role == "review":
+            prompt += (
+                "\nFor each claim that changes the answer or justifies stopping, inspect the "
+                "original source yourself or reproduce the observation. Identify the source and "
+                "the specific evidence it provides. A worker's account, even with a precise quote "
+                "or timestamp, is insufficient on its own. Check the meaning of labels and time "
+                "windows. For a causal claim, check what connects the observation to the cause. "
+                "If the source is unavailable, identify exactly which claim remains unverified."
+            )
     if args.no_skills:
         prompt += "\nBuilder-only task: do this role directly. Do not invoke other skills or route work to them."
     cmd, stdin = runner.build_runner_command(
@@ -273,7 +289,9 @@ def assess_stop(args, folder, protected, feedback):
     stop_dir = folder / "stop-check"
     stop_dir.mkdir()
     stop = agent("review", (
-        "The worker proposes stopping without meeting the request. Inspect the attempts. "
+        "The worker proposes stopping without meeting the request. Compare each requested "
+        "outcome with the work done. Check the assumption behind the claimed blocker "
+        "against the attempts and available evidence. Identify work that can still proceed. "
         "Return FAIL with one feasible next action, or NEEDS_USER for a genuine blocker. "
         "A failed acceptance condition cannot be declared complete.\n" + feedback
         + "\n" + review_files({**partial, **protected}, stop_dir, args.capture_bytes)
@@ -316,11 +334,15 @@ def finish(args, log_dir):
             )
             if args.light:
                 instructions = (
-                    "Make a brief stopping check. Is the worker giving up while a concrete, "
-                    "feasible step within the original request remains? Look for a skipped requirement, "
-                    "an untried straightforward fix, or an unsupported blocker. Return FAIL with the "
-                    "single next action and evidence if so. Return PASS with empty findings if the "
-                    "outcome is met. Return NEEDS_USER for a genuine blocker or insufficient evidence. "
+                    "Compare every requested part with the delivered result. Can the user use it "
+                    "for the stated purpose? Check each factual claim in the result against its "
+                    "evidence, even if the main conclusion is correct. For code, trace a relevant input through "
+                    "the actual entry point. For a conclusion, compare the claim with its source "
+                    "and consider another explanation. Cite what you observed. If work is partial "
+                    "or a claim outruns its evidence, return FAIL with one feasible next action "
+                    "to finish it, verify it or narrow the claim. Return PASS with empty findings "
+                    "when all requested outcomes are supported, including appropriately qualified "
+                    "conclusions. Return NEEDS_USER when essential evidence or access is genuinely blocked. "
                     "Stay within scope and skip optional polish and broad audits."
                 )
             instructions += (

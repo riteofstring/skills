@@ -24,8 +24,11 @@ agent cannot reach one of those models, the skill asks you what to use instead.
 ## [supervise](supervise/SKILL.md)
 
 Use `/supervise` with whichever agent is doing the work. You can start a
-task with it or invoke it midway through. A fresh checker looks for a
-concrete next step the worker missed. The checker tries Astra Low first,
+task with it or invoke it midway through. The worker verifies factual claims
+as it makes them and says when an assumption is still open. Before it stops,
+a fresh checker looks for unfinished parts. For claims that change the answer,
+it inspects the original source or reproduces the observation. If it finds a gap,
+the worker gets a specific next step and checks again. The checker tries Astra Low first,
 then Opus 5.5 Low, then Gemini Neon Low if a provider is unavailable.
 By default the worker and checker handle the task directly. Use
 `/supervise auto` to let the worker call other skills when useful.

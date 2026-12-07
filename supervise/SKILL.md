@@ -1,6 +1,6 @@
 ---
 name: supervise
-description: Keep the current agent on a task until it finishes or reaches a genuine blocker. Use when the user invokes supervise or wants an independent check for giving up too soon, including on work already in progress. By default the worker handles the task directly. Use supervise auto for optional sibling skills. Also used by Builder light.
+description: Keep the current agent on a task until it finishes or reaches a genuine blocker. Use when the user invokes supervise or wants a fresh checker to catch unfinished work, verify a conclusion or challenge an assumption. Works on tasks already in progress. Use supervise auto for optional sibling skills. Also used by Builder light.
 ---
 
 # Supervise
@@ -34,8 +34,18 @@ already underway, inspect the result, attempts and open requirements, then
 continue from the first unfinished step. Choose a finish check that reflects
 what the user will actually do with the result.
 
-1. Carry out the work steps selected at intake. Try the result the way the user would. Keep the original request,
-   evidence of attempts and any remaining blockers available to the checker.
+**Verify claims and challenge your assumptions throughout the task.** Before
+stating a factual claim or using it to decide what to do next, ask “What shows
+this is true? What could show I’m wrong?” Check the relevant source, input,
+calculation or observed behavior. This includes progress updates, supporting
+details, and claims such as “fixed,” “all items passed” or “I’m blocked.”
+Reuse a check while its evidence still applies. If you cannot settle a claim,
+say what you observed and what remains an assumption.
+
+1. Carry out the work steps selected at intake. Try the result the way the user would.
+   Give the checker the original request, the actual result, and access to the
+   original sources behind its claims. Identify worker notes as such. For a
+   chat answer, include the draft answer and its source material.
 2. When you are ready to finish **or about to give up**, ask one fresh
    read-only checker: “Is there a concrete, feasible next step within this
    request that the worker stopped short of taking?” Default to **GPT-6.2
@@ -48,10 +58,24 @@ what the user will actually do with the result.
    check according to its result. Those outcomes never trigger a model swap.
 3. Give it the request, deliverable paths, checks, attempts and blocker
    evidence. For a Systematic batch, include its report, state or equivalent
-   per-item evidence and the worker’s conclusions. Have it point to one missed requirement or untried action
-   that could change the result. Skip optional polish. If it finds a next
-   step, take it and check again. If it confirms a genuine blocker, report
-   the blocker. Only report completion when the required outcome is evidenced.
+   per-item evidence and the worker’s conclusions. Have the checker do two things:
+   - Compare every requested part with what was delivered. Could the user actually
+     use the result for the stated purpose? Identify any unfinished part.
+   - Check each factual claim against its evidence, including supporting details.
+     For each claim that changes the answer or justifies stopping, inspect the
+     original source yourself or reproduce the observation. A worker’s summary
+     alone cannot verify it. Identify the source and the part that supports the
+     claim. For code, trace a relevant input through the real entry point. For
+     a dashboard, read the field label and time window. For a causal claim,
+     check what connects the observation to the proposed cause. If the source
+     is unavailable, name the unverified claim and narrow the answer to what
+     you can establish.
+
+   If a gap remains, give the worker one specific action. Take it, then recheck
+   the whole request. If a claim is stronger than the evidence, gather evidence
+   or narrow the claim. An honest statement of uncertainty can finish an analysis
+   when the available evidence cannot settle the question. Skip optional polish.
+   If the checker confirms a genuine blocker, report it.
    Allow up to two follow-up rounds by default.
 4. If Council was selected at intake, run it on the working result. Verify the scored version before reporting its score.
 
@@ -60,7 +84,9 @@ what the user will actually do with the result.
 Keep repairs in the current worker session by default. When a repeatable
 acceptance command applies, use the installed
 [Builder finish gate](../builder/SKILL.md#executable-finish-gate) with
-`--light --verify-only`. The gate returns evidence and any next action.
+`--light --verify-only`. Pass relevant local source files with
+`--review-input PATH` so the checker can inspect them alongside the draft.
+The gate returns evidence and any next action.
 The current worker makes the fix and reruns the check within the two-round
 budget. Use an edit-capable repair CLI only when delegated repairs were
 requested. If a checker is available through the host instead of a CLI, use
