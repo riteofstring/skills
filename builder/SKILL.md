@@ -1,6 +1,6 @@
 ---
 name: builder
-description: Get systematic work (code, documents, research, data, content batches, migrations and similar) built and verified, in one of two modes. Heavy (default) has independent reviewers agree on the plan before any work, then a delegated worker, tests, a read-only audit, and scope and direction checks. Fast builds first, then has the reviewers go over what was built before the same tests, audit and checks. Use when the user invokes builder (formerly named overseer), asks for a supervised build, or asks to build fast first and tighten later. For a long list of separate items that each need the same treatment (every file, row or page), use systematic instead.
+description: Build and verify a deliverable such as code, a document or research. Light builds directly, then uses a fresh Astra Low checker to catch premature stops. Heavy (default) agrees on a plan before building and auditing. Fast builds first and then runs the heavy review. Use when the user invokes builder (formerly overseer) or asks for a supervised build. Use --no-skills or “Builder only” to turn off sibling skill calls for this task.
 ---
 
 # Builder
@@ -14,28 +14,146 @@ The work can be anything systematic: code, a document or report, research, a
 dataset, a batch of content, a migration. Where this skill names code-specific
 steps, use them for code and the closest equivalent otherwise.
 
+## Choose the work steps (every mode)
+
+Resolve the mode before routing. Light works directly by default. Only
+`/builder light auto` enables the sibling selection below for light mode.
+Heavy and fast select relevant skills automatically.
+
+**Optional skills.** In any mode, `--no-skills`, “Builder only”, “Supervise only” or “don’t
+call other skills” skips all sibling skill handoffs for this task. Apply this
+before routing. Do the requested work directly, including batch checks and
+polish. Keep the chosen mode’s own workers, checker and finish gate. Carry
+the opt-out into delegated briefs, gate calls and resumed checklists. If the
+user excludes just one skill, skip that skill when automatic selection is enabled.
+Only report a Council score when Council actually ran.
+
+Before choosing workers or starting a checklist, match the request to the
+steps below. Use the host's installed skill by name, or open the linked
+sibling file and follow it in the current session. Resolve paths relative to
+this skill's directory. Builder coordinates the handoffs. If a required
+skill or model is missing, report the affected step and continue independent
+work. Use only the steps the outcome calls for.
+
+- **Set a demanding target.** When the outcome calls for a large gain, deeper
+  investigation or proof, use [Ambition](../ambition/SKILL.md) in `brief`
+  mode. Its subtask ends when it returns a target, constraints and decisive
+  check. If the user asked for a brief only, deliver it. For a build already
+  authorized, Builder uses that brief, measures the baseline and shows the
+  check catches a bad case. For a performance claim, measure baseline noise.
+  Record an in-scope target as a completion condition. Get the user’s decision
+  before adopting a target that expands scope or changes a constraint.
+- **Account for a batch.** For roughly eight or more independent items, or
+  any batch needing a record per item, use [Systematic](../systematic/SKILL.md).
+  Give it the actual item list or generator, criteria and evidence required.
+  Run its `scripts/check_runner.py run <checklist>` in the project, carrying
+  the authorized runner and its actual CLI model ID for agent items. Set
+  `mode = "edit"` for edits and `read-only` for audits. Use shell items for checks a
+  command can decide. Compare the item IDs in `state.json` with the requested
+  population and inspect `report.md`. On failure repair the underlying issue
+  and resume with `--resume <run-dir> --rerun-failed` when the other results
+  remain valid. Rerun affected items if a shared input changed. A missing,
+  failed or blocked work item keeps the batch open. In a report-only audit,
+  accurately reporting a bad input can complete that item. For example, “migrate these
+  12 endpoints” gives the worker 12 tracked items and the auditor a report
+  with the result of each.
+- **Meet a finish standard.** When the user wants a polished deliverable or a
+  score, give [Council](../council/SKILL.md) the working result, original
+  standards, requested seats and target. Use its evidence and same-round
+  scores. Finish the mode’s required tests and audit before Council. Recheck
+  affected behavior on its final version. Record which files
+  or version it scored. Any later change to scored work requires fresh
+  scores before reporting the target met. The same rule applies to Ambition
+  measurements and Systematic results affected by a later edit.
+
+For a small, well-specified task, proceed directly to the selected mode.
+
 ## 0. Modes
 
-Take the mode from the arguments (`fast` or `heavy`, or words such as "quick",
+Take the mode from the arguments (`light`, `fast` or `heavy`, or words such as "quick",
 "thorough", "deep"). Default to `heavy`.
 
 - **Heavy (default):** the full process: plan agreement before work, a
   delegated worker, tests, the audit and checkpoints. The plan is agreed
   before anything is built.
 - **Fast:** build first, then tighten. A fast pass gets a working result: you
-  do the work yourself and skip plan agreement, tests, the audit and
+  carry out the selected work steps and skip plan agreement, tests, the audit and
   checkpoints until it works, but always check the result against the user's
   description (section 5). Then a heavy pass goes over it. The heavy pass
   skips agreement before work. Instead, the plan reviewers review the
   approach as built, and their agreed changes become the tightening plan.
   Then tests, the audit and checkpoints run as in heavy. For when a working
   version early is worth more than an agreed plan.
+- **Light** runs the Supervise workflow below. Use it when the user asks for light
+  mode or a single automatic finish review.
 
 Running builder again on a task with an existing checklist continues it from
 where it stopped. A checklist from an earlier version may record `medium`
 (now called `fast`) or a `fast` run that stopped before its heavy pass:
 continue either with the heavy pass. Sections marked *(heavy)* apply to heavy
 mode and the heavy pass of fast mode.
+
+### Light workflow
+
+`/builder light` is an alias for [Supervise](../supervise/SKILL.md).
+Use `/builder light auto` for `/supervise auto`. Follow the worker and
+checker steps in this session, carrying forward the
+task, selected sibling steps and exclusions. End light mode after its finish
+check. Sections 1–8 describe the fast and heavy workflows.
+
+### Executable finish gate
+
+In light mode, when a repeatable acceptance command is available, use
+[the finish gate](scripts/finish_gate.py) with `--light` for steps 2–3. For a blocked
+attempt with no runnable check, use the host checker to inspect the attempts. In every mode
+use it when the user asks for a hard gate. After Council, use
+`--verify-only` on the scored artifacts. If a required fix changes them,
+get fresh scores and verify again within the task budget. Run the gate in
+the project directory with the original request, constraints and authorized
+worker CLI and model. Include any relevant attempts and blocker evidence in
+the task brief.
+For example, keep repairs in the current session by running:
+
+```sh
+python3 ~/.agents/skills/builder/scripts/finish_gate.py \
+  --light --verify-only \
+  --artifact src/importer.py --protect tests/test_import.py \
+  --task 'Fix the last-row loss in the CSV importer' -- python3 -m unittest tests.test_import
+```
+
+If delegated CLI repairs are requested, replace `--verify-only` with the
+worker’s `--runner` and `--model`. Light reviews use Codex with
+`gpt-6.2-astra` at low effort for the stopping check. If unavailable, the gate tries Opus 5.5 via Claude,
+then Neon via Antigravity. Use `--review-runner`,
+`--review-model` and `--review-effort` for explicit checker overrides.
+Light passes `--auto-skills` to the gate only in auto mode. Pass
+`--no-skills` for an explicit opt-out. Include any named
+exclusions in the task brief. The gate imports shared Python helpers from
+Systematic for CLI access. This does not start a Systematic checklist or agent.
+For a prose-only stop check, use the same role directly in the host.
+
+Pick the check before work. Use one that would fail for the reported defect
+or an incomplete deliverable. Keep the expected answer and check outside the
+worker's editable files when enforcing this in automation. The script needs
+Systematic installed alongside Builder. Use the gate script from this
+installed skill's directory. Pass each deliverable file or directory with
+`--artifact` and each acceptance test or fixture with `--protect`. The gate
+detects changes to declared paths. The reviewer receives the command result
+and a bounded capture of text from declared files and directories. Larger
+files are identified for direct inspection. If disk reads are unavailable,
+use `--capture-bytes N` to include larger declared text inputs within the
+checker’s context budget. Pass supporting source files with
+`--review-input PATH` to capture and protect them too. A read-only check timeout retains its
+partial output for the checker. Set `--check-timeout` separately when needed. For CI, also keep the gate and its check
+under the caller's control. The script runs the command, gets a fresh review
+and reruns the command on the final files. It can drive two repair rounds.
+Exit 0 means both checks passed. A provider-reported Antigravity denial fails the run. A reviewer
+can verify facts directly from captured files if disk access fails. Missing
+essential evidence leaves the run unverified. Any later edit requires a new run. If the task has no
+meaningful executable check or the required runner is unavailable, say so.
+Use the ordinary independent review for qualitative work and report which
+parts were judged. A caller or CI job must require the exit code to enforce
+completion outside the agent's conversation.
 
 ## 1. Shared checklist
 
@@ -116,6 +234,8 @@ user with a recommendation.
 
 ## 4. The work
 
+When Systematic was selected at intake, execute the batch step through its runner. Carry its per-item report into section 5.
+
 Time-box each step. Commit at milestones where commits are allowed; never push.
 
 Before a detour, identify which completion condition it serves, what evidence
@@ -132,6 +252,10 @@ pushing, publishing or sending anywhere. Keep new work separate from accepted
 work where comparison matters. Do not assign concurrent edits to the same files.
 
 ## 5. Check the output
+
+Give the auditor the evidence from the selected work steps. For Systematic,
+include `report.md` and `state.json`. For Ambition, include the acceptance target. Once the audit passes, run
+any selected Council step and verify the scored version.
 
 Every report, including your own, is a claim. Before accepting a result, in
 every mode:
@@ -239,11 +363,7 @@ approval. Finish by ticking only verified completed items and stating what is
 done, what failed and what the user must decide. If a `fast` run stops before
 its heavy pass, say what was skipped.
 
-If the user asked for polish or a target score as part of this task (for
-example "build this, then polish to 9"), record that in the checklist. Once the
-work is verified, run the `council` skill on the result with that target, and
-report the work before council starts. Otherwise, if the finished work would
-benefit from scored polish, such as UI, design or copy, suggest council and
-wait for the user's go-ahead. If council isn't installed, say so.
+Record any requested polish or target score in the checklist and use the
+work steps chosen at intake. Report the final checked result.
 
 **How to word it.** Write for a busy reader who will act after one read. Use short, simple sentences and plain words. Lead with the outcome. Then list each decision the user must make: the options, and for each one what it means for them, for and against, with your recommendation. Leave out process detail unless they ask. Give each part its own short heading so the reader can scan it, for example **Outcome**, **Decisions**, **Details**. When a picture explains it faster, such as a score trend, a status breakdown or a before-and-after, show one: use the host app's way to show a chart or image if it has one, and otherwise a small table or a plain-text bar chart. This applies to every update, not just the last one.
