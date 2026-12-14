@@ -8,7 +8,10 @@ description: Turn a task into a bold, checkable challenge and carry it through. 
 Use the invocation arguments or the current task. Use `brief` when the user asks
 for a prompt, a world-class version, or a brief to approve. Otherwise carry
 the challenge through. A named lens (`altitude`, `depth`, `range`) limits the
-rewrite to that lens.
+rewrite to that lens. Leading keywords (`brief`, a lens name, `lexicon`) may
+appear in any order before the task text. Pass `lexicon` to show the pruned
+practitioner vocabulary table alongside the brief or opening aim (the table is
+exempt from the two-to-three-line opening limit in execution mode).
 
 ## Six gates
 
@@ -31,6 +34,13 @@ Label assumptions. Treat an explicit requirement as binding until the user
 changes it. Keep the requested deliverable and work within the access granted.
 Ask before irreversible changes or changes outside that authority.
 
+Before rewriting the request, run [Lexicon](../lexicon/SKILL.md) (or the host's
+installed `lexicon` skill) for the task's exact discipline, specialty and
+medium. If neither is available, run the same step inline by naming the
+specialty and keeping only practitioner terms that pass both filter questions
+(*what it changes* and *how to inspect it*). Keep raw candidates internal; show
+the pruned table only when the user included the leading `lexicon` keyword.
+
 Try the questions that fit:
 
 - **How big a gain?** Make the service 100x faster on real requests with the same answers. Could a month-end close finish in a day with every account reconciled?
@@ -43,7 +53,7 @@ or expose a material failure.
 
 - **Altitude.** Compare improving the requested artifact, achieving its purpose directly, and changing how recurring work gets done. Choose the largest checkable benefit. For a recurring replacement, build it, replay past cases and run it beside the current process. Hand over its trigger, check and comparison.
 - **Depth.** Start from primary material. Use the instruments a top practitioner would use. Try to break the assumptions, including the user's, and test discoveries on evidence you held back.
-- **Range.** Describe what the work must do for its audience. Borrow concrete techniques from fields that make it accurate, usable or hard to fool. When delegating, give each worker the material, technique, target and preservation checks.
+- **Range.** Describe what the work must do for its audience. Borrow concrete techniques from fields that make it accurate, usable or hard to fool. Name what practitioners in that field call the technique or failure, then translate it into a concrete intervention and check. When delegating, give each worker the material, technique, target and preservation checks.
 
 Write the challenge, what must stay true and the decisive check in one or two
 sentences. Compare it with the plain request. If routine tweaks could comfortably
@@ -60,7 +70,8 @@ two or three lines, then begin.
 ## Establish the baseline
 
 Before changing anything, identify how the metric could improve while the
-user's outcome gets worse. Cover the affected preservation requirements.
+user's outcome gets worse. Cover the affected preservation requirements, using
+any surviving defect terms from Lexicon to pick realistic failure cases.
 Run the negative control from gate 2 and strengthen any check it gets through.
 Give an available independent agent the request, target and proposed test to
 challenge before work starts. Save the inputs, procedure and baseline result.
@@ -104,7 +115,8 @@ Even if 100x is impossible, pursue actionable gains below the ceiling.
 ## Independent review and report
 
 Use a fresh agent or independent human who did not implement the change.
-Give them the original request, hard limits, acceptance criteria, actual
+Give them the original request, hard limits, acceptance criteria (including any
+surviving practitioner defect and inspection checks from Lexicon), actual
 artifact or diff, raw inputs and outputs, and reproduction commands.
 For benchmarks include the raw per-run A/A and comparison logs, run order
 and hardware conditions. Withhold your interpretation until they form theirs.

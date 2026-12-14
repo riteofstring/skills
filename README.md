@@ -11,12 +11,14 @@ work in Claude Code, Codex and any agent that reads `SKILL.md` files.
 | [builder](#builder) | Debates a plan, builds it, then has another agent check it. | say "done" when it is not |
 | [council](#council) | Your agent works. A council of independent agents scores it and says what to fix. They repeat until it reaches your target score. | stop at "good enough" |
 | [ambition](#ambition-beta) *(beta)* | Rewrites your task to aim higher before doing it: at the outcome behind it, with a professional's raw material and methods, across more fields. Then holds the work to a hard target that something else checks. | do the small task you asked for, the easy way |
+| [lexicon](#lexicon-beta) *(beta)* | Builds the working vocabulary a practitioner uses to make, critique and verify work in a field, and keeps only terms that change the work or reveal a failure. | rely on vague words like "better" or "smoother" instead of real craft levers |
 | [systematic](#systematic-beta) *(beta)* | A script walks your checklist one item at a time, gives each item a fresh agent, and records every result. | can't show which items they actually did |
 
 Builder gets work built and correct. Council takes it from correct to
 excellent. Systematic handles long lists of separate items, where builder
-handles one deliverable. Ambition comes before any of them: it decides what is
-worth building.
+handles one deliverable. Lexicon surfaces the working vocabulary of a field
+before framing or reviewing work. Ambition runs Lexicon automatically and comes
+before the build skills to decide what is worth building.
 
 Builder's heavy and fast modes and council use named reviewers. If your
 agent cannot reach one of those models, the skill asks you what to use instead.
@@ -166,8 +168,40 @@ small question.
 ```
 
 Add `brief` to review the upgraded brief first: it shows the original beside
-the upgraded version, and does no work. Based on Felix Rieseberg's
+the upgraded version, and does no work. Ambition runs Lexicon internally by
+default before rewriting the request; include `lexicon` among the leading
+keywords (in any order before the task) to show the pruned vocabulary table
+alongside the brief or opening aim. Based on Felix Rieseberg's
 [How to be more ambitious](https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/).
+
+## [lexicon](lexicon/SKILL.md) *(beta)*
+
+**Finds the working vocabulary a practitioner in the field actually uses, then
+keeps only the terms that sharpen the work or expose a defect.**
+
+**The problem:** Plain requests ("make this animation smoother", "make the
+layout cleaner") steer agents toward generic averages because they don't name
+the levers or failure modes professionals actually work with.
+
+**What it does:**
+
+1. **Specialize.** Locks onto the exact sub-specialty and medium (e.g., 3D
+   gameplay character animation vs. UI motion design).
+2. **Collect.** Gathers practitioner terms across four buckets: parts/levers,
+   methods/representations, qualities/tradeoffs, and defects/checks.
+3. **Filter.** Requires every term to earn a job (*what it changes* and *how to
+   inspect it*), cutting decorative jargon and unrequested prescriptions.
+4. **Apply or hand off.** Standalone, it returns the pruned table and a
+   sharpened prompt or brief, then stops unless execution was requested or it
+   is helping carry out an already active task. Called inside another skill
+   such as Ambition, it stays internal by default and hands back the surviving
+   terms for the brief, checks and review rubric.
+
+```text
+/lexicon sharpen this prompt: make this character walk cycle feel smoother and more grounded
+/lexicon what terms should a brief for a solid-wood dining tabletop use?
+/ambition brief lexicon speed up the query planner
+```
 
 ## [systematic](systematic/SKILL.md) *(beta)*
 
