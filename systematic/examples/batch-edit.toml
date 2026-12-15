@@ -17,7 +17,7 @@ Shared rules for every file in this batch:
 
 [defaults]
 runner = "claude"
-model = ""                                      # e.g. claude-sonnet-5-5 | gpt-6-astra | gemini-4-neon
+model = ""                                      # e.g. claude-sonnet-5-5 | gpt-6.3-astra | gemini-4-neon
 effort = "medium"
 mode = "edit"
 # Headless Claude edit mode needs explicit Bash(...) patterns for any commands the subagent runs.

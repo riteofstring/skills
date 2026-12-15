@@ -30,7 +30,7 @@ task with it or invoke it midway through. The worker verifies factual claims
 as it makes them and says when an assumption is still open. Before it stops,
 a fresh checker looks for unfinished parts. For claims that change the answer,
 it inspects the original source or reproduces the observation. If it finds a gap,
-the worker gets a specific next step and checks again. The checker tries Astra Low first,
+the worker gets a specific next step and checks again. The checker tries Astra 6.3 Low first,
 then Opus 5.5 Low, then Gemini Neon Low if a provider is unavailable.
 By default the worker and checker handle the task directly. Use
 `/supervise auto` to let the worker call other skills when useful.
@@ -64,7 +64,7 @@ It works for code, documents, research and data. You choose the order:
 - `fast`: build first. Then the other models debate what was built, and it
   is fixed, tested and checked. Good when you want a working version early.
 - `light` uses one reviewer at a time. Your agent does the work, then asks a
-  fresh Astra Low agent whether there is a concrete next step it skipped.
+  fresh Astra 6.3 Low agent whether there is a concrete next step it skipped.
   If Astra is unavailable, it tries Opus 5.5 and then Gemini Neon, both at low
   effort. You can choose a specific checker. It fixes confirmed problems and asks for another
   check automatically. After two follow-up rounds it reports any gaps.
@@ -81,7 +81,7 @@ Heavy, fast and light auto can pick the other skills for you. It uses Ambition t
 stretch goal, Systematic to work through a batch, and Council when the
 requested finish calls for polish or a score. Add `--no-skills` or say
 “use Builder only” to skip all three for this task. You can also say “skip
-Council” to exclude just that skill. Light mode still uses its Astra Low checker.
+Council” to exclude just that skill. Light mode still uses its Astra 6.3 Low checker.
 
 For a hard finish check, run the gate from the project directory. Give it
 the original request and a test that catches the defect. It checks the
@@ -98,7 +98,7 @@ python3 ~/.agents/skills/builder/scripts/finish_gate.py \
 
 The current agent handles fixes. For an explicitly delegated repair loop,
 replace `--verify-only` with the worker's `--runner` and `--model`.
-Astra Low checks whether the worker stopped early. If Astra is unavailable, Opus 5.5 is next, then Neon. Set
+Astra 6.3 Low checks whether the worker stopped early. If Astra is unavailable, Opus 5.5 is next, then Neon. Set
 `--review-model` and the matching `--review-runner` to pin a checker.
 `--review-effort` sets its effort. Name the actual deliverables and acceptance files. The gate
 detects changes to those tests during repairs and to those deliverables during

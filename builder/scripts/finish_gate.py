@@ -100,7 +100,7 @@ def agent_settings(role, args):
             elif model.startswith("gemini-"):
                 cli = "agy"
         cli = cli or "codex"
-        defaults = {"codex": "gpt-6.2-astra", "claude": "claude-opus-5-5",
+        defaults = {"codex": "gpt-6.3-astra", "claude": "claude-opus-5-5",
                     "agy": f"gemini-4-neon-{effort}"}
         model = model or defaults[cli]
     else:
@@ -422,7 +422,7 @@ def main():
     parser.add_argument("--effort", default="", help="Repair worker reasoning effort.")
     parser.add_argument("--auto-skills", action="store_true", help="Allow optional sibling skills in light mode.")
     parser.add_argument("--no-skills", action="store_true", help="Pass the task's sibling-skill opt-out to all gate agents.")
-    parser.add_argument("--light", action="store_true", help="Use the brief stopping check. Defaults to Astra Low via Codex.")
+    parser.add_argument("--light", action="store_true", help="Use the brief stopping check. Defaults to Astra 6.3 Low via Codex.")
     parser.add_argument("--review-runner", choices=["agy", "codex", "claude"], help="Override the reviewer CLI.")
     parser.add_argument("--review-model", help="Override the reviewer model.")
     parser.add_argument("--review-effort", help="Override the reviewer reasoning effort.")

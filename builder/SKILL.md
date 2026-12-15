@@ -1,6 +1,6 @@
 ---
 name: builder
-description: Build and verify a deliverable such as code, a document or research. Light builds directly, then uses a fresh Astra Low checker to catch premature stops. Heavy (default) agrees on a plan before building and auditing. Fast builds first and then runs the heavy review. Use when the user invokes builder (formerly overseer) or asks for a supervised build. Use --no-skills or “Builder only” to turn off sibling skill calls for this task.
+description: Build and verify a deliverable such as code, a document or research. Light builds directly, then uses a fresh Astra 6.3 Low checker to catch premature stops. Heavy (default) agrees on a plan before building and auditing. Fast builds first and then runs the heavy review. Use when the user invokes builder (formerly overseer) or asks for a supervised build. Use --no-skills or “Builder only” to turn off sibling skill calls for this task.
 ---
 
 # Builder
@@ -123,7 +123,7 @@ python3 ~/.agents/skills/builder/scripts/finish_gate.py \
 
 If delegated CLI repairs are requested, replace `--verify-only` with the
 worker’s `--runner` and `--model`. Light reviews use Codex with
-`gpt-6.2-astra` at low effort for the stopping check. If unavailable, the gate tries Opus 5.5 via Claude,
+`gpt-6.3-astra` at low effort for the stopping check. If unavailable, the gate tries Opus 5.5 via Claude,
 then Neon via Antigravity. Use `--review-runner`,
 `--review-model` and `--review-effort` for explicit checker overrides.
 On a `--light --verify-only` recheck, pass `--skip-review-runner` once for
@@ -191,11 +191,11 @@ work step, investigation or review cycle, including the fast pass.
 | Role | Default model | Effort |
 | ---- | ------------- | ------ |
 | Coordinator, checker, integrator | You | Your own |
-| Worker *(heavy)* | Claude Opus 5.5 (fallback: GPT-6 Astra) | Medium (Astra: high) |
-| Plan reviewer *(heavy)* | GPT-6 Astra | Medium |
+| Worker *(heavy)* | Claude Opus 5.5 (fallback: GPT-6.3 Astra) | Medium (Astra: high) |
+| Plan reviewer *(heavy)* | GPT-6.3 Astra | Medium |
 | Plan reviewer *(heavy)* | Claude Fable 5.2 | Medium |
 | Scope reviewer *(heavy)* | Claude Opus 5.5 | Medium |
-| Direction reviewer *(heavy)* | GPT-6 Astra | Medium |
+| Direction reviewer *(heavy)* | GPT-6.3 Astra | Medium |
 | Auditor *(heavy)* | GPT-6.1 Sol | Medium |
 
 The worker does the work: the coder for code, the writer for a document, the
@@ -212,7 +212,7 @@ how to proceed before dependent work; never substitute silently. Every reviewer
 is a fresh agent, separate from the coordinator even when it uses the same
 model, and never a fork that inherits the coordinator's context.
 
-The worker's fallback to GPT-6 Astra at high effort is pre-approved when Opus 5.5
+The worker's fallback to GPT-6.3 Astra at high effort is pre-approved when Opus 5.5
 at medium effort is unavailable; state which one was used in the checklist and
 the first update.
 

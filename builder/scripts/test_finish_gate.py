@@ -107,7 +107,7 @@ class FinishGateTest(unittest.TestCase):
     def test_light_reviewer_settings_are_independent_of_worker(self):
         self.args.runner, self.args.model, self.args.effort = "agy", "gemini-4-neon-high", "high"
         self.args.light = True
-        self.assertEqual(gate.agent_settings("review", self.args), ("codex", "gpt-6.2-astra", "low"))
+        self.assertEqual(gate.agent_settings("review", self.args), ("codex", "gpt-6.3-astra", "low"))
         self.assertEqual(gate.agent_settings("repair", self.args), ("agy", "gemini-4-neon-high", "high"))
         self.args.review_runner, self.args.review_model, self.args.review_effort = "claude", "test", "medium"
         self.assertEqual(gate.agent_settings("review", self.args), ("claude", "test", "medium"))
@@ -153,7 +153,7 @@ class FinishGateTest(unittest.TestCase):
         with patch.object(gate, "run_agent", side_effect=attempt) as run:
             self.assertEqual(gate.agent("review", "Inspect", self.args, self.root)["status"], "FAIL")
         self.assertEqual([call.args[-1] for call in run.call_args_list], [
-            ("codex", "gpt-6.2-astra", "low"), ("claude", "claude-opus-5-5", "low"),
+            ("codex", "gpt-6.3-astra", "low"), ("claude", "claude-opus-5-5", "low"),
             ("agy", "gemini-4-neon-low", "low")])
         self.assertEqual(json.loads((self.root / "review.json").read_text())["status"], "FAIL")
 
@@ -173,7 +173,7 @@ class FinishGateTest(unittest.TestCase):
                 self.assertEqual([call.args[-1][0] for call in run.call_args_list], expected)
 
     def test_quota_skip_cannot_override_a_user_pin(self):
-        for flag, value in [("--review-runner", "codex"), ("--review-model", "gpt-6.2-astra")]:
+        for flag, value in [("--review-runner", "codex"), ("--review-model", "gpt-6.3-astra")]:
             argv = ["gate", "--light", "--verify-only", "--task", "Verify", flag, value,
                     "--skip-review-runner", "codex", "--", "true"]
             with self.subTest(flag=flag), patch.object(sys, "argv", argv), \
@@ -217,7 +217,7 @@ class FinishGateTest(unittest.TestCase):
             self.assertEqual(gate.main(), 0)
         args = finish.call_args.args[0]
         self.assertIsNone(args.runner)
-        self.assertEqual(gate.agent_settings("review", args), ("codex", "gpt-6.2-astra", "low"))
+        self.assertEqual(gate.agent_settings("review", args), ("codex", "gpt-6.3-astra", "low"))
 
     def test_light_skill_routing_is_opt_in(self):
         cases = [

@@ -12,7 +12,7 @@ House style & consistency rules for every page (customize for your document):
 
 [defaults]
 runner = "claude"          # claude (recommended for PDFs) | codex | agy | shell | custom
-model = ""                 # optional; e.g. claude: claude-opus-5-5 | codex: gpt-6-astra | agy: gemini-4-neon
+model = ""                 # optional; e.g. claude: claude-opus-5-5 | codex: gpt-6.3-astra | agy: gemini-4-neon
 effort = "high"
 mode = "read-only"
 allowed_tools = ["Read", "Grep", "Glob"]  # used only by runner = "claude"

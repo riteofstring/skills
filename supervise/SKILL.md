@@ -50,7 +50,7 @@ say what you observed and what remains an assumption.
    that could change the answer. Use the host checker for prose-only work.
 2. When you are ready to finish **or about to give up**, ask one fresh
    read-only checker: “Is there a concrete, feasible next step within this
-   request that the worker stopped short of taking?” Default to **GPT-6.2
+   request that the worker stopped short of taking?” Default to **GPT-6.3
    Astra at low reasoning effort**. If that checker is unavailable, try
    **Claude Opus 5.5**, then **Gemini Neon**, in that order at low effort.
    Honor a requested effort throughout. An explicit checker model or runner
