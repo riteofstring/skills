@@ -5,6 +5,10 @@ description: Run a large or repeatable job as a checklist that a Python script, 
 
 # Systematic
 
+For Code Polishy `direct-only`, set `RUNNER` to the verified `check_runner.py`
+from `scriptPaths`. Keep outputs outside the pinned tree. Do not use global
+copies or repeat skill selection in workers.
+
 **What it does that a plain agent does not:** a script owns the loop, not the
 agent. The script lists every item up front, gives each one to a fresh
 subagent (or a shell command), refuses to move on until that item returns a

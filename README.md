@@ -34,8 +34,13 @@ the worker gets a specific next step and checks again. The checker tries Astra 6
 then Opus 5.5 Low, then Gemini Neon Low if a provider is unavailable.
 By default the worker and checker handle the task directly. Use
 `/supervise auto` to let the worker call other skills when useful.
-Both forms support the same checker overrides. Their Builder aliases are
-`/builder light` and `/builder light auto`.
+Auto starts light for routine tasks. It can switch to Builder heavy before
+a major design decision or Builder fast to audit a working implementation
+that has drifted from the request. It reassesses as work progresses and
+hands off once. Builder then owns the review. Use “stay light” to keep the
+light checker while allowing other skills, or `--no-skills` to disable both
+escalation and optional skills. The aliases are `/builder light` and
+`/builder light auto`.
 
 ```text
 /supervise finish the import fix and check the last row
@@ -77,7 +82,7 @@ It works for code, documents, research and data. You choose the order:
 /builder light --no-skills audit every file in this folder
 ```
 
-Heavy, fast and light auto can pick the other skills for you. It uses Ambition to frame a
+Heavy, fast and light auto can pick the other skills for you. They use Ambition to frame a
 stretch goal, Systematic to work through a batch, and Council when the
 requested finish calls for polish or a score. Add `--no-skills` or say
 “use Builder only” to skip all three for this task. You can also say “skip
@@ -238,6 +243,15 @@ result. For a few quick items, just ask your agent.
 
 Items run one after another, so a long list takes time: `list` prints a rough
 estimate before anything runs.
+
+## Code Polishy skill packs
+
+[The manifest](skill-pack.json) declares six skills for direct-only use.
+Follow the selected verified paths and invocations from design-context.
+Plain Supervise stays light. Builder and Ambition use `--no-skills`.
+Builder declares Systematic’s Python module because the gate imports it.
+The host can select several skills explicitly. Workers and reviewers must
+not repeat selection or substitute global installations for pinned files.
 
 ## Install
 

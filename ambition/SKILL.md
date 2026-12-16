@@ -34,7 +34,9 @@ Label assumptions. Treat an explicit requirement as binding until the user
 changes it. Keep the requested deliverable and work within the access granted.
 Ask before irreversible changes or changes outside that authority.
 
-Before rewriting the request, run [Lexicon](../lexicon/SKILL.md) (or the host's
+With `--no-skills`, a Lexicon exclusion or Code Polishy `direct-only`, use
+the inline filter below without loading another skill. Otherwise, before
+rewriting the request, run [Lexicon](../lexicon/SKILL.md) (or the host's
 installed `lexicon` skill) for the task's exact discipline, specialty and
 medium. If neither is available, run the same step inline by naming the
 specialty and keeping only practitioner terms that pass both filter questions

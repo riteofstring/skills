@@ -16,9 +16,20 @@ steps, use them for code and the closest equivalent otherwise.
 
 ## Choose the work steps (every mode)
 
-Resolve the mode before routing. Light works directly by default. Only
-`/builder light auto` enables the sibling selection below for light mode.
-Heavy and fast select relevant skills automatically.
+Resolve the mode before routing. For either light alias, start with
+[Supervise’s review depth decision](../supervise/SKILL.md#choose-the-review-depth)
+before selecting work steps. On an auto handoff use the assigned fast or
+heavy mode and existing evidence. Never reinterpret the original light alias.
+
+For Code Polishy `direct-only`, use the verified entrypoint and invocation
+(`builder --no-skills`). Keep Builder's own reviews. Run only returned
+`scriptPaths` using their absolute paths, with Python bytecode writes disabled
+(`python3 -B`) to preserve the pinned tree. Ignore global example paths.
+Do not auto-route or re-enter selected skills in delegated work. The host
+coordinates any other explicit selections.
+
+Outside direct-only mode, heavy and fast select relevant skills automatically
+unless excluded below.
 
 **Optional skills.** In any mode, `--no-skills`, “Builder only”, “Supervise only” or “don’t
 call other skills” skips all sibling skill handoffs for this task. Apply this
@@ -96,7 +107,7 @@ mode and the heavy pass of fast mode.
 ### Light workflow
 
 `/builder light` is an alias for [Supervise](../supervise/SKILL.md).
-Use `/builder light auto` for `/supervise auto`. Follow the worker and
+Use `/builder light auto` for `/supervise auto`. If still light, follow the worker and
 checker steps in this session, carrying forward the
 task, selected sibling steps and exclusions. End light mode after its finish
 check. Sections 1–8 describe the fast and heavy workflows.

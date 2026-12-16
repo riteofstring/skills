@@ -140,6 +140,7 @@ class FinishGateTest(unittest.TestCase):
                     gate.agent(role, "Read the records", self.args, self.root)
             cmd, stdin, *_ = call.call_args.args
             delivered = stdin if stdin else cmd[-1]
+            self.assertIn("Do not restart supervision", delivered)
             self.assertIn("Builder-only task", delivered)
             self.assertIn("Audit the records", delivered)
 

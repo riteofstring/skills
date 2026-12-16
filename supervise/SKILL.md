@@ -1,33 +1,58 @@
 ---
 name: supervise
-description: Keep the current agent on a task until it finishes or reaches a genuine blocker. Use when the user invokes supervise or wants a fresh checker to catch unfinished work, verify a conclusion or challenge an assumption. Works on tasks already in progress. Use supervise auto for optional sibling skills. Also used by Builder light.
+description: Keep the current agent on a task until it finishes or reaches a genuine blocker. Use when the user invokes supervise or wants a fresh checker to catch unfinished work, verify a conclusion or challenge an assumption. Works on tasks already in progress. Use supervise auto to select review depth and supporting skills. Also used by Builder light.
 ---
 
 # Supervise
 
-The current agent is the worker. Keep its provider, model, workspace and
-permissions. The model choices below apply only to the independent checker.
-This workflow applies to code, research, documents and other deliverables.
+The current agent coordinates the task. In light mode it also does the work
+with its existing provider, model, workspace and permissions. The checker
+settings below apply to light mode.
 
-Choose the routing mode before reading or invoking sibling skills.
+## Choose the review depth
 
-- `/supervise` uses the current worker and the independent checker. Do the
-  work directly, even when a batch, stretch goal or polish would otherwise
-  trigger a sibling skill.
-- `/supervise auto` permits relevant installed skills. Follow the
-  [shared routing instructions](../builder/SKILL.md#choose-the-work-steps-every-mode)
-  when available. The host worker selects siblings and carries their results
-  into the gate. Gate reviewers and delegated repairs handle only their
-  assigned checks or fixes. Use Ambition for a demanding target, Systematic for an
-  auditable batch, and Council for a requested scored finish. Check that
-  the selected skill and its required runners or seats are available. Use the
-  current worker for feasible work if a helper is unavailable, and identify
-  any required evidence or score still missing. If none fit, work directly.
-- `--no-skills` or “Supervise only” takes precedence over `auto`. Honor
-  named exclusions in auto mode. Carry the chosen mode through repair briefs
-  and resumed work. Both modes use the same worker and independent checker.
+Plain `/supervise` and `/builder light` stay light and work directly.
+Only `/supervise auto` and its alias `/builder light auto` enable automatic
+selection. Resolve restrictions first, including on resume.
 
-`/builder light` and `/builder light auto` are the corresponding aliases.
+- `--no-skills`, “Supervise only” or “don't call other skills” disables
+  escalation and optional skills. An explicit light-only request or Builder
+  exclusion disables escalation. Honor individual exclusions throughout.
+- For Code Polishy `direct-only`, follow the verified `entrypointPath` and
+  `invocation`. Stay light, use the native checker and run only returned
+  `scriptPaths`. Skip the optional Builder gate. Never load global copies,
+  auto-route or restart selected skills from a worker or checker. Leave other
+  explicitly selected skills to the host in their assigned phases.
+
+In auto mode compare the original request, corrections and applicable plans
+with actual progress at intake, on resume, at milestones and before stopping.
+Reconsider the mode when requirements conflict, the scope proves more complex
+or repeated repairs fail. Identify the decision or mismatch that matters.
+
+- **Heavy** when remaining work needs agreement on a consequential design
+  choice before implementation, such as a new app foundation, a cross-cutting
+  migration or competing approaches after failed repairs.
+- **Fast** when a working result exists and substantial drift from requirements
+  or recurring failures call for review of the approach already built. Enter
+  Builder's heavy pass directly. If a new design decision must come first,
+  choose heavy instead.
+- **Light** for routine work, isolated fixes and straightforward batches.
+  Size alone doesn't warrant escalation. Use [Builder's work steps](../builder/SKILL.md#choose-the-work-steps-every-mode)
+  for optional Ambition, Systematic and Council selection when available.
+  Only the coordinator routes. Reviewers and repair agents stay on assignment.
+
+On escalation, tell the user which mode and why. Transfer control once to
+[Builder](../builder/SKILL.md) in that explicit mode. Record the mode in its
+checklist with the request, sources, constraints, deferred obligations,
+exclusions, completed work, evidence, failed attempts and open decisions.
+Reuse valid results. Resume that workflow through completion, including
+after interruptions. Builder owns further skill selection and final review.
+Do not wrap it in another light check or route back to Supervise.
+Respect model, budget and delegation limits. If Builder or required resources
+are unavailable, continue feasible work within those limits and report the
+missing review. Escalation cannot authorize a change in scope or waive a rule.
+
+## Light workflow
 
 Use the task from the invocation or the current conversation. For work
 already underway, inspect the result, attempts and open requirements, then
@@ -81,7 +106,7 @@ say what you observed and what remains an assumption.
      is unavailable, name the unverified claim and narrow the answer to what
      you can establish.
 
-   If a gap remains, give the worker one specific action. Take it, then recheck
+   If a gap remains, give the worker one specific action. Reassess auto mode before repair. If still light, take it, then recheck
    the whole request. If a claim is stronger than the evidence, gather evidence
    or narrow the claim. An honest statement of uncertainty can finish an analysis
    when the available evidence cannot settle the question. Skip optional polish.

@@ -5,6 +5,9 @@ description: Run a council of fresh, independent reviewer agents that each score
 
 # Council
 
+For Code Polishy `direct-only`, use the verified entrypoint. Instruct each
+reviewer to stay on its assignment and skip skill selection or re-entry.
+
 Use the invocation arguments, or the conversation's current goal if there are
 none. Establish five things, and ask only for what you cannot infer:
 

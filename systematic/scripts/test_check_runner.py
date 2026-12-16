@@ -953,6 +953,7 @@ check = "Check B1"
             cfg.write_text('[defaults]\nmode = "edit"\n[[items]]\nid = "w"\ntitle = "W"\ninstructions = "Write x."\n', encoding="utf-8")
             cl = cr.load_checklist(cfg)
             prompt = cr.build_item_prompt(cl, cl.items[0], 1, 1, "edit")
+            self.assertIn("Do not restart supervision", prompt)
             self.assertIn("Write x.", prompt)
             self.assertNotIn("Do not modify files", prompt)
             self.assertIn("Do not modify files", cr.build_item_prompt(cl, cl.items[0], 1, 1, "read-only"))

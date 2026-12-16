@@ -1,0 +1,55 @@
+{
+  "manifestVersion": 1,
+  "name": "riteofstring-skills",
+  "version": "1.0.0",
+  "skills": [
+    {
+      "id": "ambition",
+      "entrypoint": "ambition/SKILL.md",
+      "scripts": [],
+      "canInvokeSiblingSkills": true,
+      "supportsRoutingControl": true,
+      "directInvocation": "ambition --no-skills"
+    },
+    {
+      "id": "builder",
+      "entrypoint": "builder/SKILL.md",
+      "scripts": ["builder/scripts/finish_gate.py", "systematic/scripts/check_runner.py"],
+      "canInvokeSiblingSkills": true,
+      "supportsRoutingControl": true,
+      "directInvocation": "builder --no-skills"
+    },
+    {
+      "id": "council",
+      "entrypoint": "council/SKILL.md",
+      "scripts": [],
+      "canInvokeSiblingSkills": false,
+      "supportsRoutingControl": false,
+      "directInvocation": "council"
+    },
+    {
+      "id": "lexicon",
+      "entrypoint": "lexicon/SKILL.md",
+      "scripts": [],
+      "canInvokeSiblingSkills": false,
+      "supportsRoutingControl": false,
+      "directInvocation": "lexicon"
+    },
+    {
+      "id": "supervise",
+      "entrypoint": "supervise/SKILL.md",
+      "scripts": [],
+      "canInvokeSiblingSkills": true,
+      "supportsRoutingControl": true,
+      "directInvocation": "supervise"
+    },
+    {
+      "id": "systematic",
+      "entrypoint": "systematic/SKILL.md",
+      "scripts": ["systematic/scripts/check_runner.py"],
+      "canInvokeSiblingSkills": false,
+      "supportsRoutingControl": false,
+      "directInvocation": "systematic"
+    }
+  ]
+}

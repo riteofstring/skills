@@ -249,6 +249,7 @@ def run_agent(role, instructions, args, folder, settings):
                 "windows. For a causal claim, check what connects the observation to the cause. "
                 "If the source is unavailable, identify exactly which claim remains unverified."
             )
+    prompt += "\nStay on this assignment. Do not restart supervision or repeat Code Polishy skill selection."
     if args.no_skills:
         prompt += "\nBuilder-only task: do this role directly. Do not invoke other skills or route work to them."
     cmd, stdin = runner.build_runner_command(

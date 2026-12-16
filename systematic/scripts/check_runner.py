@@ -1022,6 +1022,7 @@ def build_item_prompt(
         )
     return (
         f"You are executing item {index} of {total} in the systematic checklist \"{checklist.name}\".\n"
+        "Do not restart supervision or repeat Code Polishy skill selection.\n"
         f"Focus ONLY on this single item. Do not skip it, do not batch other items, and do not guess.\n\n"
         f"{task_line}"
         f"Item ID: {item.id}\n"
