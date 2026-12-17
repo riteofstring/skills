@@ -7,6 +7,7 @@ work in Claude Code, Codex and any agent that reads `SKILL.md` files.
 
 | Skill | What it does | Because agents |
 | --- | --- | --- |
+| [simple](#simple) | Explains results in short sentences and shows how things work in chat. | bury the answer in jargon |
 | [supervise](#supervise) | Keeps your current agent on the task and checks whether it stopped too soon. | give up with an obvious next step left |
 | [builder](#builder) | Debates a plan, builds it, then has another agent check it. | say "done" when it is not |
 | [council](#council) | Your agent works. A council of independent agents scores it and says what to fix. They repeat until it reaches your target score. | stop at "good enough" |
@@ -22,6 +23,25 @@ before the build skills to decide what is worth building.
 
 Builder's heavy and fast modes and council use named reviewers. If your
 agent cannot reach one of those models, the skill asks you what to use instead.
+
+## [simple](simple/SKILL.md)
+
+Use `$simple` in Codex or `/simple` in a slash-command host.
+Give it a report, ask about the last answer, or use it while you work.
+
+```text
+$simple explain that error. What should I do next?
+$simple let me change the numbers to see how the cost changes.
+$simple keep replies short for this chat. Use bullets when helpful.
+/simple show how a cache works with a diagram here.
+$simple make a short video showing why a larger square has four times the area when its sides double.
+```
+
+Simple judges what the reader needs for each answer. It starts with short
+text or bullets. It adds a diagram when the connections get hard to follow.
+For complex ideas, it can show a video or let you try different inputs
+right in chat. It can also make an [offline page](simple/assets/square.html)
+when the chat lacks controls or you’re working in a terminal.
 
 ## [supervise](supervise/SKILL.md)
 
@@ -246,7 +266,7 @@ estimate before anything runs.
 
 ## Code Polishy skill packs
 
-[The manifest](skill-pack.json) declares six skills for direct-only use.
+[The manifest](skill-pack.json) declares seven skills for direct-only use.
 Follow the selected verified paths and invocations from design-context.
 Plain Supervise stays light. Builder and Ambition use `--no-skills`.
 Builder declares Systematic’s Python module because the gate imports it.

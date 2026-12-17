@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a square grows</title>
+<style>
+  :root { color-scheme: light dark }
+  body { margin: 0; font: 17px/1.45 var(--font-sans, system-ui, sans-serif); color: var(--foreground, CanvasText) }
+  main { max-width: 36rem; margin: auto; padding-block: 1rem }
+  @media (display-mode: browser) { main { width: 94% } }
+  h1 { font-size: clamp(1.4rem, 4vw, 1.8rem); letter-spacing: -.035em; line-height: 1.2; margin: 0 0 .45rem }
+  p { margin: 0 0 1rem }
+  fieldset { margin: 0; border: 0; padding: 0; min-width: 0 }
+  legend { font-weight: 600; padding: 0 0 .4rem }
+  label { display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+    width: 29%; cursor: pointer; border: 1px solid; border-radius: 9px; font-weight: 600 }
+  input { margin: 0 .4em 0 0; accent-color: #11685e }
+  label:has(:checked) { background: #b0f3db; color: #103931 }
+  label:focus-within { outline: 3px solid; outline-offset: 2px }
+  figure { margin: 1rem 0; padding: 16px; border-radius: var(--radius, 12px); background: #112638; color: white }
+  svg { display: block; width: 100%; max-width: 330px; margin: auto }
+  figcaption { text-align: center; font-size: 1.2rem; font-weight: 600 }
+  summary { cursor: pointer; font-weight: 600 }
+  details p { margin: .5rem 0 }
+</style>
+<main>
+  <h1>How does a square grow?</h1>
+  <p id="lesson">Double the side length and the area grows to four times its size.</p>
+  <fieldset hidden>
+    <legend>Choose a side length</legend>
+    <label><input type="radio" name="side" value="1">1 unit</label>
+    <label><input type="radio" name="side" value="2" checked>2 units</label>
+    <label><input type="radio" name="side" value="3">3 units</label>
+  </fieldset>
+  <figure>
+    <svg viewBox="0 0 300 286" aria-hidden="true">
+      <defs><rect id="tile" width="76" height="76" rx="5"/></defs>
+      <g transform="translate(30 174)" fill="#88bdf9">
+        <use href="#tile" fill="#61e1c0"/>
+        <g id="two"><use href="#tile" x="80"/><use href="#tile" y="-80"/><use href="#tile" x="80" y="-80"/></g>
+        <g id="three" display="none"><use href="#tile" x="160"/><use href="#tile" x="160" y="-80"/>
+          <use href="#tile" x="160" y="-160"/><use href="#tile" x="80" y="-160"/><use href="#tile" y="-160"/></g>
+        <text x="38" y="46" fill="#112638" text-anchor="middle" font-size="23">1</text>
+      </g>
+      <path id="span" d="M30 257v6h156v-6" stroke="white" fill="none" stroke-width="1.5"/>
+      <text id="length" x="108" y="282" fill="white" text-anchor="middle" font-size="17">2 units</text>
+    </svg>
+    <figcaption aria-live="polite">2 × 2 = 4 square units</figcaption>
+  </figure>
+  <details><summary>Why multiply?</summary><p>Count the tiles in one row. Then count the rows. A square has the same number of each, so multiply the side length by itself.</p></details>
+</main>
+<script>
+  const controls = document.querySelector('fieldset');
+  function draw() {
+    const n = Number(controls.querySelector(':checked').value);
+    for (const [id, size] of [['two', 2], ['three', 3]]) {
+      document.getElementById(id).setAttribute('display', n >= size ? 'inline' : 'none');
+    }
+    document.getElementById('lesson').textContent = [
+      'One tile has an area of one square unit.',
+      'Double the side length and the area grows to four times its size.',
+      'Triple the side length and the area grows to nine times its size.'
+    ][n - 1];
+    const width = n * 80 - 4;
+    document.getElementById('span').setAttribute('d', 'M30 257v6h' + width + 'v-6');
+    const lengthLabel = document.getElementById('length');
+    lengthLabel.setAttribute('x', 30 + width / 2);
+    lengthLabel.textContent = n + (n === 1 ? ' unit' : ' units');
+    document.querySelector('figcaption').textContent =
+      n + ' × ' + n + ' = ' + n*n + (n === 1 ? ' square unit' : ' square units');
+  }
+  controls.addEventListener('change', draw);
+  draw();
+  controls.hidden = false;
+</script>
+</html>

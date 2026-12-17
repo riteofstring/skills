@@ -36,6 +36,14 @@
       "directInvocation": "lexicon"
     },
     {
+      "id": "simple",
+      "entrypoint": "simple/SKILL.md",
+      "scripts": ["simple/scripts/square.py", "simple/scripts/report.py"],
+      "canInvokeSiblingSkills": false,
+      "supportsRoutingControl": false,
+      "directInvocation": "simple"
+    },
+    {
       "id": "supervise",
       "entrypoint": "supervise/SKILL.md",
       "scripts": [],
