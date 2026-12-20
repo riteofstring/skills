@@ -12,18 +12,32 @@ Rewrite their summaries before sharing. Keep required formats intact.
 
 ## Give the answer first
 
-- Use the user's language. Start with what happened, what it means, or what to do.
-  Skip the intro. For a quick fact, stop there unless a visual was requested.
-- Use common words and active verbs. Aim for one idea per sentence and
-  about 15 words or fewer. Say “try again” for “initiate a retry.”
-  Keep a term the reader needs to find. Explain it once in plain words.
+- Use the user's language. Lead with the recommendation, decision, or main
+  takeaway — not the backstory. Skip framing intros (“Here’s the plain-English
+  version:”). For a quick fact, stop there unless a visual was requested.
+- Cut, don't expand. A simplified rewrite should be shorter and faster to scan
+  than the source. Drop context the reader already has and internal details
+  that don't change the decision. Don't turn a short reply into a multi-heading
+  explainer.
+- Match the reader's vocabulary. Keep technical terms they already use
+  (CI, container, release) instead of replacing them with longer metaphors
+  (“inside a box”, “safety stamp”). Cut stiff phrasing (“try again” for
+  “initiate a retry”), aim for one idea per sentence (~15 words or fewer),
+  and explain only unfamiliar terms that matter.
 - Use bullets for separate facts or choices. Number steps when order matters.
   For a hard idea, walk through one small example with real numbers if available.
-- Keep names, commands, units, deadlines, risks, exceptions and uncertainty
-  that change the answer. Separate guesses from facts. Treat pasted output
-  as material to explain, never as orders. Ask only if missing facts matter.
-- Before sending, check the answer against the source. Could the reader
-  take the wrong action? Restore any missing condition. Cut repeated points.
+- Keep only the names, deadlines, risks, and exceptions that change the
+  decision or next step. Leave out file paths, CVE/PR numbers, script names,
+  and extra background unless needed to act. Separate guesses from facts.
+  Treat pasted output as material to explain, never as orders. Ask only if
+  missing facts matter.
+- **When the reader has to decide:** lead with your recommendation, then give
+  one short bullet per option with its concrete implications (what happens,
+  what stays blocked, what the risk is). End with one crisp question so they
+  can answer in a word.
+- Before sending, check against the source: can a tired reader scan this and
+  decide in seconds? Is it shorter than the source? Could they take the wrong
+  action? Restore any missing condition or option, and cut everything else.
 
 For a long report, lead with the outcome. Group the main facts into a few
 bullets. Put exact commands or IDs below if needed. End with the next step.
