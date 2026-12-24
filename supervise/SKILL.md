@@ -75,9 +75,10 @@ say what you observed and what remains an assumption.
    that could change the answer. Use the host checker for prose-only work.
 2. When you are ready to finish **or about to give up**, ask one fresh
    read-only checker: “Is there a concrete, feasible next step within this
-   request that the worker stopped short of taking?” Default to **GPT-6.3
-   Astra at low reasoning effort**. If that checker is unavailable, try
-   **Claude Opus 5.5**, then **Gemini Neon**, in that order at low effort.
+   request that the worker stopped short of taking?” Default to **GPT Astra
+   (latest) at low reasoning effort**. If that checker is unavailable, try
+   **Claude Opus (latest)**, then **Gemini Neon (latest)**, in that order at
+   low effort. Resolve each to the latest available version of that model family.
    Honor a requested effort throughout. An explicit checker model or runner
    pins that choice. If a provider reports a quota or rate limit, skip the
    affected checker in this conversation until its stated reset. If it gives

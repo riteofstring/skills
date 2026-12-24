@@ -105,10 +105,10 @@ class FinishGateTest(unittest.TestCase):
         self.assertIn(str(large), json.loads(Path(captured["manifest"]).read_text()))
 
     def test_light_reviewer_settings_are_independent_of_worker(self):
-        self.args.runner, self.args.model, self.args.effort = "agy", "gemini-4-neon-high", "high"
+        self.args.runner, self.args.model, self.args.effort = "agy", "gemini-neon-high", "high"
         self.args.light = True
-        self.assertEqual(gate.agent_settings("review", self.args), ("codex", "gpt-6.3-astra", "low"))
-        self.assertEqual(gate.agent_settings("repair", self.args), ("agy", "gemini-4-neon-high", "high"))
+        self.assertEqual(gate.agent_settings("review", self.args), ("codex", "", "low"))
+        self.assertEqual(gate.agent_settings("repair", self.args), ("agy", "gemini-neon-high", "high"))
         self.args.review_runner, self.args.review_model, self.args.review_effort = "claude", "test", "medium"
         self.assertEqual(gate.agent_settings("review", self.args), ("claude", "test", "medium"))
 
@@ -132,7 +132,7 @@ class FinishGateTest(unittest.TestCase):
 
     def test_builder_only_reaches_worker_and_stopping_checker(self):
         self.args.task = "Audit the records"
-        self.args.runner, self.args.model = "agy", "gemini-4-neon-high"
+        self.args.runner, self.args.model = "agy", "gemini-neon-high"
         self.args.light = self.args.no_skills = True
         for role in ["repair", "review"]:
             with patch.object(gate, "logged_run", return_value=(1, "", "")) as call:
@@ -154,8 +154,8 @@ class FinishGateTest(unittest.TestCase):
         with patch.object(gate, "run_agent", side_effect=attempt) as run:
             self.assertEqual(gate.agent("review", "Inspect", self.args, self.root)["status"], "FAIL")
         self.assertEqual([call.args[-1] for call in run.call_args_list], [
-            ("codex", "gpt-6.3-astra", "low"), ("claude", "claude-opus-5-5", "low"),
-            ("agy", "gemini-4-neon-low", "low")])
+            ("codex", "", "low"), ("claude", "opus", "low"),
+            ("agy", "", "low")])
         self.assertEqual(json.loads((self.root / "review.json").read_text())["status"], "FAIL")
 
     def test_quota_skips_apply_to_one_gate_invocation(self):
@@ -174,7 +174,7 @@ class FinishGateTest(unittest.TestCase):
                 self.assertEqual([call.args[-1][0] for call in run.call_args_list], expected)
 
     def test_quota_skip_cannot_override_a_user_pin(self):
-        for flag, value in [("--review-runner", "codex"), ("--review-model", "gpt-6.3-astra")]:
+        for flag, value in [("--review-runner", "codex"), ("--review-model", "gpt-astra")]:
             argv = ["gate", "--light", "--verify-only", "--task", "Verify", flag, value,
                     "--skip-review-runner", "codex", "--", "true"]
             with self.subTest(flag=flag), patch.object(sys, "argv", argv), \
@@ -218,7 +218,7 @@ class FinishGateTest(unittest.TestCase):
             self.assertEqual(gate.main(), 0)
         args = finish.call_args.args[0]
         self.assertIsNone(args.runner)
-        self.assertEqual(gate.agent_settings("review", args), ("codex", "gpt-6.3-astra", "low"))
+        self.assertEqual(gate.agent_settings("review", args), ("codex", "", "low"))
 
     def test_light_skill_routing_is_opt_in(self):
         cases = [
@@ -276,11 +276,22 @@ class FinishGateTest(unittest.TestCase):
         self.args.light = True
         self.args.runner, self.args.model = "claude", "worker"
         self.args.review_runner = "claude"
-        self.assertEqual(gate.agent_settings("review", self.args), ("claude", "claude-opus-5-5", "low"))
+        self.assertEqual(gate.agent_settings("review", self.args), ("claude", "opus", "low"))
         self.args.review_runner = None
-        self.args.review_model = "gemini-4-neon-low"
-        self.assertEqual(gate.agent_settings("review", self.args), ("agy", "gemini-4-neon-low", "low"))
+        self.args.review_model = "gemini-neon-low"
+        self.assertEqual(gate.agent_settings("review", self.args), ("agy", "gemini-neon-low", "low"))
         self.assertTrue(gate.availability_error("claude: HTTP 503 unavailable", "", failed=True))
+
+    def test_latest_agy_neon_picks_highest_version(self):
+        fake = gate.subprocess.CompletedProcess(
+            ["agy", "models"], 0,
+            stdout="gemini-4-neon-low\tGemini Neon (Low)\ngemini-5-neon-low\tGemini 5 Neon (Low)\ngemini-5-neon-high\tGemini 5 Neon (High)\n",
+            stderr="",
+        )
+        with patch.object(gate.subprocess, "run", return_value=fake):
+            self.assertEqual(gate.latest_agy_neon("low"), "gemini-5-neon-low")
+            self.assertEqual(gate.latest_agy_neon("high"), "gemini-5-neon-high")
+            self.assertEqual(gate.latest_agy_neon("medium"), "")
 
     def test_link_target_is_covered(self):
         link = self.root / "alias"

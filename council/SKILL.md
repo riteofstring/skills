@@ -38,10 +38,11 @@ A seat is one reviewer: one model judging from one perspective. By default
 each perspective gets three seats, one per model below. So a design-only
 council has three reviewers, and a design-and-marketing council has six.
 
-- Gemini Neon
-- Claude Fable 5.2
-- GPT-6.3 Astra
+- Gemini Neon (latest)
+- Claude Fable (latest)
+- GPT Astra (latest)
 
+Resolve each to the latest available version of that model family in the runtime.
 Use default reasoning settings unless the user specifies otherwise.
 
 Honor user overrides of models, perspectives and seat counts. If there would

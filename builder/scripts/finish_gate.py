@@ -88,6 +88,27 @@ def review_files(fingerprints, folder, budget=32 * 1024):
                       ensure_ascii=False)
 
 
+def latest_agy_neon(effort):
+    """Resolve the latest Gemini Neon model ID for the requested effort via `agy models`."""
+    try:
+        proc = subprocess.run(["agy", "models"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    if proc.returncode != 0:
+        return ""
+    best = None
+    pattern = re.compile(rf"^gemini-(?:(\d+(?:\.\d+)*)-)?neon-{re.escape(effort)}\b")
+    for line in proc.stdout.splitlines():
+        token = line.strip().split()[0] if line.strip() else ""
+        match = pattern.match(token)
+        if not match:
+            continue
+        ver = tuple(int(part) for part in (match.group(1) or "0").split("."))
+        if best is None or ver > best[0]:
+            best = (ver, token)
+    return best[1] if best else ""
+
+
 def agent_settings(role, args):
     if role == "repair":
         return args.runner, args.model, args.effort
@@ -100,8 +121,7 @@ def agent_settings(role, args):
             elif model.startswith("gemini-"):
                 cli = "agy"
         cli = cli or "codex"
-        defaults = {"codex": "gpt-6.3-astra", "claude": "claude-opus-5-5",
-                    "agy": f"gemini-4-neon-{effort}"}
+        defaults = {"codex": "", "claude": "opus", "agy": ""}
         model = model or defaults[cli]
     else:
         cli = cli or args.runner
@@ -190,9 +210,9 @@ def agent(role, instructions, args, folder):
     choices = [primary]
     if role == "review" and args.light and args.review_runner is None and args.review_model is None:
         effort = primary[2]
-        choices.append(("claude", "claude-opus-5-5", effort))
+        choices.append(("claude", "opus", effort))
         if effort in {"low", "medium", "high", "xhigh"}:
-            choices.append(("agy", f"gemini-4-neon-{effort}", effort))
+            choices.append(("agy", "", effort))
         else:
             print(f"Neon has no configured model for effort {effort}.", file=sys.stderr)
         choices = [settings for settings in choices if settings[0] not in args.skip_review_runner]
@@ -217,6 +237,8 @@ def agent(role, instructions, args, folder):
 def run_agent(role, instructions, args, folder, settings):
     mode = "edit" if role == "repair" else "read-only"
     cli, model, effort = settings
+    if args.light and cli == "agy" and not model and effort:
+        model = latest_agy_neon(effort)
     print(f"Starting {role} with {cli}, model {model or 'default'}, effort {effort or 'default'}.", flush=True)
     output = folder / (role + ".json")
     schema = folder / "schema.json"
@@ -423,7 +445,7 @@ def main():
     parser.add_argument("--effort", default="", help="Repair worker reasoning effort.")
     parser.add_argument("--auto-skills", action="store_true", help="Allow optional sibling skills in light mode.")
     parser.add_argument("--no-skills", action="store_true", help="Pass the task's sibling-skill opt-out to all gate agents.")
-    parser.add_argument("--light", action="store_true", help="Use the brief stopping check. Defaults to Astra 6.3 Low via Codex.")
+    parser.add_argument("--light", action="store_true", help="Use the brief stopping check. Defaults to Codex's latest Astra at low effort.")
     parser.add_argument("--review-runner", choices=["agy", "codex", "claude"], help="Override the reviewer CLI.")
     parser.add_argument("--review-model", help="Override the reviewer model.")
     parser.add_argument("--review-effort", help="Override the reviewer reasoning effort.")
