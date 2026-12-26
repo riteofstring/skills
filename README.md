@@ -11,17 +11,19 @@ work in Claude Code, Codex and any agent that reads `SKILL.md` files.
 | [supervise](#supervise) | Keeps your current agent on the task and checks whether it stopped too soon. | give up with an obvious next step left |
 | [builder](#builder) | Debates a plan, builds it, then has another agent check it. | say "done" when it is not |
 | [council](#council) | Your agent works. A council of independent agents scores it and says what to fix. They repeat until it reaches your target score. | stop at "good enough" |
+| [debate](#debate-beta) *(beta)* | Independent models weigh in on a question or idea, then cross-examine each other to surface genuine consensus and disagreement. | give one confident take or mirror your framing |
 | [ambition](#ambition-beta) *(beta)* | Rewrites your task to aim higher before doing it: at the outcome behind it, with a professional's raw material and methods, across more fields. Then holds the work to a hard target that something else checks. | do the small task you asked for, the easy way |
 | [lexicon](#lexicon-beta) *(beta)* | Builds the working vocabulary a practitioner uses to make, critique and verify work in a field, and keeps only terms that change the work or reveal a failure. | rely on vague words like "better" or "smoother" instead of real craft levers |
 | [systematic](#systematic-beta) *(beta)* | A script walks your checklist one item at a time, gives each item a fresh agent, and records every result. | can't show which items they actually did |
 
+Debate tests whether an idea or direction is worth pursuing before you commit.
 Builder gets work built and correct. Council takes it from correct to
 excellent. Systematic handles long lists of separate items, where builder
 handles one deliverable. Lexicon surfaces the working vocabulary of a field
 before framing or reviewing work. Ambition runs Lexicon automatically and comes
 before the build skills to decide what is worth building.
 
-Builder's heavy and fast modes and council use named reviewers. If your
+Builder's heavy and fast modes, council and debate use named models. If your
 agent cannot reach one of those models, the skill asks you what to use instead.
 
 ## [simple](simple/SKILL.md)
@@ -57,7 +59,11 @@ By default the worker and checker handle the task directly. Use
 Auto starts light for routine tasks. It can switch to Builder heavy before
 a major design decision or Builder fast to audit a working implementation
 that has drifted from the request. It reassesses as work progresses and
-hands off once. Builder then owns the review. Use “stay light” to keep the
+hands off once. Builder then owns the review. In hosts with T3 ACP tools,
+light mode can also run a lightweight detached verifier
+(`supervise/scripts/verify_finish.py`) that checks with zero LLM tokens
+whether the main agent actually ran its fresh checker after edits before
+stopping. Use “stay light” to keep the
 light checker while allowing other skills, or `--no-skills` to disable both
 escalation and optional skills. The aliases are `/builder light` and
 `/builder light auto`.
@@ -165,6 +171,40 @@ something new. Builder can hand its result straight to council.
 /builder add a credentials page, then polish design to 9 with council
 ```
 
+## [debate](debate/SKILL.md) *(beta)*
+
+**Independent models weigh in on a question or idea, then cross-examine each
+other to surface genuine consensus and disagreement.**
+
+**The problem:** Ask one agent whether an idea is worth doing and you get one
+plausible-sounding take — often tilted toward your own framing. You don't see
+where strong models actually agree or where the real fault lines are.
+
+**What it does:**
+
+1. **Blind opening.** Three fresh models (Gemini Neon, Claude Fable and GPT
+   Astra) each give their honest position independently, without seeing one
+   another's answers or your coordinator's leanings.
+2. **Cross-examination.** In the default `collaborative` mode, each seat reads
+   the other seats' anonymized takes, challenges weak assumptions, concedes
+   what holds up, or sharpens the exact disagreement. No artificial pro/con
+   roleplay, and no forced consensus.
+3. **Synthesis.** You get a short, scannable verdict: where they agree, where
+   they genuinely split, what shifted, and what would settle the decision.
+
+It is strictly read-only — it never edits files, scores work out of 10, or
+starts building. Pass `blind` (or `independent`) for fast Round-1-only takes
+with no cross-talk.
+
+```text
+/debate is it worth rewriting the sync engine in Rust?
+/debate blind should we ship this as a separate skill or a mode inside council?
+/debate
+```
+
+With no arguments, it weighs whatever decision or proposal the current
+conversation is considering.
+
 ## [ambition](ambition/SKILL.md) *(beta)*
 
 **Rewrites your task to aim higher before doing it, then holds the work to
@@ -266,7 +306,7 @@ estimate before anything runs.
 
 ## Code Polishy skill packs
 
-[The manifest](skill-pack.json) declares seven skills for direct-only use.
+[The manifest](skill-pack.json) declares eight skills for direct-only use.
 Follow the selected verified paths and invocations from design-context.
 Plain Supervise stays light. Builder and Ambition use `--no-skills`.
 Builder declares Systematic’s Python module because the gate imports it.

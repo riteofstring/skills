@@ -28,6 +28,14 @@
       "directInvocation": "council"
     },
     {
+      "id": "debate",
+      "entrypoint": "debate/SKILL.md",
+      "scripts": [],
+      "canInvokeSiblingSkills": false,
+      "supportsRoutingControl": false,
+      "directInvocation": "debate"
+    },
+    {
       "id": "lexicon",
       "entrypoint": "lexicon/SKILL.md",
       "scripts": [],
@@ -46,7 +54,7 @@
     {
       "id": "supervise",
       "entrypoint": "supervise/SKILL.md",
-      "scripts": [],
+      "scripts": ["supervise/scripts/verify_finish.py"],
       "canInvokeSiblingSkills": true,
       "supportsRoutingControl": true,
       "directInvocation": "supervise"

@@ -137,3 +137,27 @@ Pass `--auto-skills` for auto mode and `--no-skills` for an explicit opt-out.
 Standalone Supervise uses the native checker. The optional executable gate
 requires Builder and Systematic installed alongside Supervise. A missing
 required checker or check leaves the result unverified.
+
+## Finish-checker verifier (optional, T3 hosts)
+
+In `/supervise` light mode and `/supervise auto`, when running in a host that
+exposes the T3 ACP bridge (`T3_ACP_MCP_NODE`) and the user has not passed
+`--no-verifier`, you may launch the bundled detached
+[finish-checker verifier](scripts/verify_finish.py) at intake to catch
+premature stops where the main agent forgets to run its fresh read-only checker:
+
+```sh
+python3 -B <skill-dir>/scripts/verify_finish.py --daemon --max-nudges 2
+```
+
+- Runs with **zero LLM tokens** and retries transient ACP errors with backoff.
+- Exits immediately without nudging if the thread is cancelled, failed, waiting
+  on user input/approval, escalated to Builder, or made no edits.
+- Never nudges while an async tool call or delegated subagent is still running.
+- Inspects completed tool/subagent activity after the latest edit (ignoring
+  assistant prose, unrelated worker delegations, and its own `[supervise-verify]`
+  nudges). If no fresh read-only checker or `finish_gate.py` ran after the last
+  work step, it sends a bounded nudge (up to `--max-nudges`, default `2`) and
+  exits once verified.
+- Pass `--no-verifier` to skip launching it, or `--dry-run` / `--once` to
+  inspect a thread without nudging.
