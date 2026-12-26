@@ -38,7 +38,8 @@ or repeated repairs fail. Identify the decision or mismatch that matters.
   choose heavy instead.
 - **Light** for routine work, isolated fixes and straightforward batches.
   Size alone doesn't warrant escalation. Use [Builder's work steps](../builder/SKILL.md#choose-the-work-steps-every-mode)
-  for optional Ambition, Systematic and Council selection when available.
+  for optional Debate, Lexicon, Ambition, Systematic, Council and Simple selection
+  when available.
   Only the coordinator routes. Reviewers and repair agents stay on assignment.
 
 On escalation, tell the user which mode and why. Transfer control once to

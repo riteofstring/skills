@@ -46,6 +46,17 @@ this skill's directory. Builder coordinates the handoffs. If a required
 skill or model is missing, report the affected step and continue independent
 work. Use only the steps the outcome calls for.
 
+- **Weigh an open decision or tradeoff.** When the request asks whether an
+  idea, direction or tradeoff is worth pursuing—or competing options need
+  independent judgment before committing to a build—use
+  [Debate](../debate/SKILL.md). It is strictly read-only. If the user asked for
+  a judgment rather than a build, stop with its synthesis; otherwise get the
+  user's decision on any unresolved direction before building.
+- **Sharpen domain terminology.** When a task, plan or review in a specialized
+  field relies on vague criteria (“smoother”, “cleaner”, “more polished”) and
+  Ambition is not already running, use [Lexicon](../lexicon/SKILL.md) first to
+  surface the practitioner levers and checkable failure modes that actually
+  change the work.
 - **Set a demanding target.** When the outcome calls for a large gain, deeper
   investigation or proof, use [Ambition](../ambition/SKILL.md) in `brief`
   mode. Its subtask ends when it returns a target, constraints and decisive
@@ -76,6 +87,11 @@ work. Use only the steps the outcome calls for.
   or version it scored. Any later change to scored work requires fresh
   scores before reporting the target met. The same rule applies to Ambition
   measurements and Systematic results affected by a later edit.
+- **Explain clearly.** When the task is to explain an answer, error, log,
+  report or process in plain words—or the user asks to simplify output, keep
+  updates easy to read, or show how something works with a quick diagram—use
+  [Simple](../simple/SKILL.md). Skip Simple for routine edits without an
+  explanation goal.
 
 For a small, well-specified task, proceed directly to the selected mode.
 

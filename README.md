@@ -108,10 +108,12 @@ It works for code, documents, research and data. You choose the order:
 /builder light --no-skills audit every file in this folder
 ```
 
-Heavy, fast and light auto can pick the other skills for you. They use Ambition to frame a
-stretch goal, Systematic to work through a batch, and Council when the
-requested finish calls for polish or a score. Add `--no-skills` or say
-“use Builder only” to skip all three for this task. You can also say “skip
+Heavy, fast and light auto can pick the other skills for you: Debate to weigh
+an open decision or tradeoff before building, Lexicon to sharpen domain-specific
+criteria, Ambition to frame a stretch goal, Systematic to work through a batch,
+Council when the requested finish calls for polish or a score, and Simple to
+explain results or errors in plain words. Add `--no-skills` or say
+“use Builder only” to skip all sibling skills for this task. You can also say “skip
 Council” to exclude just that skill. Light mode still uses its Astra (latest) Low checker.
 
 For a hard finish check, run the gate from the project directory. Give it
