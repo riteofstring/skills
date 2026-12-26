@@ -4,6 +4,7 @@
 
 Skills for AI agents. Each one fixes a way agents let you down. They
 work in Claude Code, Codex and any agent that reads `SKILL.md` files.
+Examples below use `/skill`; in Codex, use `$skill` instead.
 
 | Skill | What it does | Because agents |
 | --- | --- | --- |
@@ -28,15 +29,14 @@ agent cannot reach one of those models, the skill asks you what to use instead.
 
 ## [simple](simple/SKILL.md)
 
-Use `$simple` in Codex or `/simple` in a slash-command host.
 Give it a report, ask about the last answer, or use it while you work.
 
 ```text
-$simple explain that error. What should I do next?
-$simple let me change the numbers to see how the cost changes.
-$simple keep replies short for this chat. Use bullets when helpful.
+/simple explain that error. What should I do next?
+/simple let me change the numbers to see how the cost changes.
+/simple keep replies short for this chat. Use bullets when helpful.
 /simple show how a cache works with a diagram here.
-$simple make a short video showing why a larger square has four times the area when its sides double.
+/simple make a short video showing why a larger square has four times the area when its sides double.
 ```
 
 Simple judges what the reader needs for each answer. It starts with short
